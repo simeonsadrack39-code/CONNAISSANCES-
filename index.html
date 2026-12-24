@@ -3296,10 +3296,37 @@ async function renderBackup(){
   };
 }
 
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; });
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installPrompt = e;
+});
+
 $("installBtn").addEventListener("click", async () => {
-  if(installPrompt){ installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; }
-  else toast("Utilisez le menu de votre navigateur pour installer CONNAISSANCES+.");
+  if (installPrompt) {
+    installPrompt.prompt();
+
+    const result = await installPrompt.userChoice;
+
+    if (result.outcome === "accepted") {
+      toast("CONNAISSANCES+ est en cours d'installation.");
+    } else {
+      toast("Installation annulée.");
+    }
+
+    installPrompt = null;
+  } else if (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true
+  ) {
+    toast("CONNAISSANCES+ est déjà installée.");
+  } else {
+    toast("Installation non disponible pour le moment. Vérifiez que l'application est installable dans Chrome.");
+  }
+});
+
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  toast("CONNAISSANCES+ a été installée avec succès !");
 });
 
 if("serviceWorker" in navigator){
