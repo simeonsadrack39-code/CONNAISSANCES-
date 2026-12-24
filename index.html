@@ -121,7 +121,6 @@ tbody tr:hover{background:#f8fafc}
 .course-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.65}
 .course-note img{max-width:100%;max-height:560px;height:auto;display:block;margin:12px auto;border-radius:8px}
 
-/* Affichage détaillé des examens enregistrés */
 .exam-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0}
 .exam-meta-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;font-size:12px;overflow-wrap:anywhere}
 .exam-meta-item b{display:block;color:var(--b2);margin-bottom:2px}
@@ -130,7 +129,6 @@ tbody tr:hover{background:#f8fafc}
 .exam-choice-item{padding:6px 10px;margin:4px 0;border-radius:6px;border:1px solid #e2e8f0;background:#fff;font-size:13px;overflow-wrap:anywhere}
 .exam-choice-item.correct{border-color:#86efac;background:#f0fdf4;color:#166534;font-weight:700}
 
-/* Bulletin scolaire moderne et lisible */
 .bulletin-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
 .bulletin-meta-card{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:10px 12px;font-size:13px;overflow-wrap:anywhere}
 .bulletin-meta-card b{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;margin-bottom:2px}
@@ -1294,6 +1292,7 @@ const navItems = [
   ["accueil", "🏠 Accueil"],
   ["annonces", "📢 Annonces"],
   ["messages", "✉️ Messages"],
+  ["historique", "🕒 Mon historique"],
   ["assistant_ia", "🤖 Assistant IA"],
   ["etudiants", "🎓 Étudiants"],
   ["eleves", "👨‍🎓 Élèves"],
@@ -1320,8 +1319,8 @@ const navItems = [
   ["configuration", "⚙️ Configuration"]
 ];
 
-const studentPages = ["accueil","annonces","messages","assistant_ia","devoirs","examens","notes_cours","remises","resultats","bulletin","videos","documents","horaire_cours","horaire_examens"];
-const teacherPages = ["accueil","annonces","messages","assistant_ia","devoirs","examens","notes_cours","remises","resultats","bulletin","videos","documents","horaire_cours","horaire_examens"];
+const studentPages = ["accueil","annonces","messages","historique","assistant_ia","devoirs","examens","notes_cours","remises","resultats","bulletin","videos","documents","horaire_cours","horaire_examens"];
+const teacherPages = ["accueil","annonces","messages","historique","assistant_ia","devoirs","examens","notes_cours","remises","resultats","bulletin","videos","documents","horaire_cours","horaire_examens"];
 
 function normalizeAnnonceCategory(annonce){
   const rawCat = String(annonce?.categorie || "").trim().toLowerCase();
@@ -1617,6 +1616,7 @@ async function openPage(page, pushHist = true){
       accueil: `Tableau de bord ${PLATFORM_NAME}`,
       annonces: "Annonces officielles",
       messages: "Messagerie académique",
+      historique: "Mon historique personnel",
       assistant_ia: "Assistant pédagogique IA",
       examens: "Examens chronométrés",
       notes_cours: "Notes de cours",
@@ -1634,6 +1634,7 @@ async function openPage(page, pushHist = true){
 
     if(page === "accueil") return await renderDashboard();
     if(page === "messages") return await renderMessages();
+    if(page === "historique") return await renderActivityHistory();
     if(page === "assistant_ia") return await renderAiAssistant();
     if(page === "examens") return await renderExams();
     if(page === "notes_cours") return await renderNotesCours();
@@ -1737,6 +1738,7 @@ async function renderDashboard(){
     html += `<div class="dashboard-grid">`
       + dash("👥", "Utilisateurs", "Approuver les comptes, attribuer les rôles et classes.", "utilisateurs")
       + dash("✉️", "Messages", "Communiquer avec les professeurs et les élèves.", "messages", notificationCounts.messages || 0)
+      + dash("🕒", "Mon historique", "Consulter votre historique personnel d'actions.", "historique")
       + dash("🤖", "Assistant IA", "Assistance pédagogique (proxy serveur sécurisé).", "assistant_ia")
       + dash("📚", "Bibliothèque numérique", "Ajouter, modifier et organiser les documents.", "documents")
       + dash("🎓", "Carnet / Bulletin", "Gérer, calculer et publier les bulletins PDF.", "bulletin")
@@ -1770,6 +1772,7 @@ async function renderDashboard(){
 
     html += `<div class="dashboard-grid">`
       + dash("✉️", "Messages", "Écrire à l'administrateur et aux élèves de vos classes.", "messages", notificationCounts.messages || 0)
+      + dash("🕒", "Mon historique", "Consulter vos actions récentes.", "historique")
       + dash("🤖", "Assistant IA", "Préparer des explications ou exercices.", "assistant_ia")
       + dash("📚", "Bibliothèque numérique", "Consulter et télécharger les documents autorisés.", "documents")
       + dash("📢", "Annonces", "Consulter les annonces destinées aux professeurs.", "annonces", notificationCounts.annonces || 0)
@@ -1805,6 +1808,7 @@ async function renderDashboard(){
 
     html += `<div class="dashboard-grid">`
       + dash("✉️", "Messages", "Contacter l'administration et les professeurs de votre classe.", "messages", notificationCounts.messages || 0)
+      + dash("🕒", "Mon historique", "Consulter vos activités personnelles.", "historique")
       + dash("🤖", "Assistant IA", "Comprendre vos leçons et exercices étape par étape.", "assistant_ia")
       + dash("📚", "Bibliothèque numérique", "Consulter et télécharger les documents de votre classe.", "documents", notificationCounts.documents || 0)
       + dash("📢", "Annonces", "Consulter les annonces officielles.", "annonces", notificationCounts.annonces || 0)
@@ -1932,6 +1936,7 @@ async function renderAiAssistant(){
     }
   };
 }
+
 async function renderMessages(){
   const uid = currentUser.uid;
   let msgs = [];
@@ -2125,6 +2130,42 @@ async function renderMessages(){
   };
 }
 
+async function renderActivityHistory(){
+  const uid = currentUser.uid;
+  let acts = [];
+  try{
+    const snap = await getDocsCache(query(collection(db, "activites"), where("actorUid", "==", uid), limit(60)));
+    acts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  }catch(e){
+    $("pageContent").innerHTML = `<div class="card"><div class="message error">${esc(friendly(e))}</div></div>`;
+    return;
+  }
+
+  acts.sort((a, b) => parseDateMs(b.createdAt, 0) - parseDateMs(a.createdAt, 0));
+
+  $("pageContent").innerHTML = `
+    <div class="card">
+      <h3>🕒 Mon historique personnel (${acts.length})</h3>
+      <p class="muted">Historique privé strictement limité à vos propres actions (${esc(roleName(currentProfile?.role))}).</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date & Heure</th><th>Type</th><th>Action</th><th>Classe</th></tr></thead>
+          <tbody>
+            ${acts.map(a => `
+              <tr>
+                <td>${esc(formatDateTimeFr(a.createdAt))}</td>
+                <td><span class="badge">${esc(a.type || "activité")}</span></td>
+                <td><strong>${esc(a.titre || "—")}</strong>${a.details ? `<div class="muted">${esc(a.details)}</div>` : ""}</td>
+                <td>${esc(a.classeId ? nomClasseLisible(a.classeId) : "—")}</td>
+              </tr>
+            `).join("") || '<tr><td colspan="4">Aucune activité personnelle enregistrée.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
 function canAddModule(id){
   const role = currentProfile?.role;
   if(id === "annonces") return isAdmin();
@@ -2138,8 +2179,7 @@ function canEditModule(id){
   if(["etudiants","eleves","professeurs","departements","filieres","classes","matieres","annees","affectations","inscriptions","statistiques","configuration"].includes(id)) return isAdmin();
   return isAdmin() || (["devoirs", "examens", "notes_cours", "remises", "videos", "documents", "resultats", "cours"].includes(id) && role === "professeur");
 }
-
-async function renderRemisesSection(m){
+  async function renderRemisesSection(m){
   const role = currentProfile?.role;
   const uid = currentUser?.uid;
   const isStaff = isAdmin() || role === "professeur";
@@ -2258,7 +2298,7 @@ async function renderRemisesSection(m){
     <div class="card">
       <div class="page-head">
         <div><h3>📥 Remises & Corrections (Examens et Devoirs)</h3><p class="muted">${unifiedSubmissions.length} soumission(s) enregistrée(s)</p></div>
-        ${isStaff ? `<div class="actions"><select id="remiseTypeFilter"><option value="all">Tous</option><option value="examen">Examens</option><option value="devoir">Devoirs</option></select></div>` : ""}
+        ${isStaff ? `<div class="actions"><select id="remiseTypeFilter"><option value="all">Tous les travaux (Examens & Devoirs)</option><option value="examen">Examens uniquement</option><option value="devoir">Devoirs uniquement</option></select></div>` : ""}
       </div>
       <div id="inlineCorrectionArea"></div>
       <div id="remisesListArea">
@@ -2268,18 +2308,18 @@ async function renderRemisesSection(m){
               <div>
                 <span class="badge info">${item.kind === "examen" ? "Examen" : "Devoir"}</span>
                 <strong style="font-size:16px;margin-left:6px;">${esc(item.title)}</strong>
-                <div class="muted" style="font-size:12px;margin-top:4px;"><b>Élève :</b> ${esc(item.studentName)} · <b>Classe :</b> ${esc(item.className)} · <b>Soumis le :</b> ${esc(item.submittedLabel)}</div>
+                <div class="muted" style="font-size:12px;margin-top:4px;"><b>Élève :</b> ${esc(item.studentName)} · <b>Classe :</b> ${esc(item.className)} · <b>Points possibles :</b> ${esc(String(item.totalPoints))} pts · <b>Soumis le :</b> ${esc(item.submittedLabel)}</div>
               </div>
               <div>${item.corrected ? `<span class="badge">Corrigé · ${esc(item.scoreText)}</span>` : `<span class="badge wait">Non corrigé</span>`}</div>
             </div>
-            <div style="margin-top:10px;"><strong>Questions et réponses :</strong>${renderQuestionAnswerPairs(item.questions, item.answersSource, item.attachments, item.corrected)}</div>
-            ${item.commentText ? `<div class="notice" style="margin-top:10px;"><b>Commentaire :</b> ${esc(item.commentText)}</div>` : ""}
+            <div style="margin-top:10px;"><strong>Questions et réponses de l'élève :</strong>${renderQuestionAnswerPairs(item.questions, item.answersSource, item.attachments, item.corrected)}</div>
+            ${item.commentText ? `<div class="notice" style="margin-top:10px;"><b>Commentaire de correction :</b> ${esc(item.commentText)}</div>` : ""}
             <div class="actions" style="margin-top:12px;">
               ${isStaff ? (item.kind === "examen" ? `<button class="btn primary" type="button" data-open-corr-exam="${idx}">Corriger examen</button>` : `<button class="btn primary" type="button" data-open-corr-devoir="${idx}">Corriger devoir</button>`) : ""}
               ${isAdmin() || (role === "professeur" && (item.raw.professeurUid === uid || item.raw.professeurId === uid)) ? `<button class="btn danger" type="button" data-del-sub="${idx}">Supprimer</button>` : ""}
             </div>
           </article>
-        `).join("") : '<p class="muted">Aucune remise pour le moment.</p>'}
+        `).join("") : '<p class="muted">Aucune remise d\'examen ou de devoir pour le moment.</p>'}
       </div>
     </div>
   `;
@@ -2295,7 +2335,7 @@ async function renderRemisesSection(m){
   $("pageContent").querySelectorAll("[data-del-sub]").forEach(btn => {
     btn.onclick = async () => {
       const sub = unifiedSubmissions[Number(btn.dataset.delSub)];
-      if(!sub || !confirm("Supprimer cette soumission ?")) return;
+      if(!sub || !confirm("Voulez-vous supprimer cette soumission ?")) return;
       try{
         await deleteDocSafe(doc(db, sub.kind === "examen" ? "tentatives_examens" : "remises", sub.id));
         toast("Soumission supprimée.");
@@ -2326,19 +2366,20 @@ function openInlineExamCorrection(sub){
 
   area.innerHTML = `
     <div class="card" style="border:2px solid var(--b);background:#eff6ff;">
-      <div class="page-head"><div><h3>Correction examen : ${esc(sub.title)}</h3><p class="muted">Élève : <b>${esc(sub.studentName)}</b></p></div><button class="btn secondary" type="button" id="closeInlineCorr">Fermer</button></div>
+      <div class="page-head"><div><h3>Correction examen : ${esc(sub.title)}</h3><p class="muted">Élève : <b>${esc(sub.studentName)}</b> · Classe : <b>${esc(sub.className)}</b> · Soumis le : ${esc(sub.submittedLabel)}</p></div><button class="btn secondary" type="button" id="closeInlineCorr">Fermer</button></div>
       <form id="inlineExamCorrForm">
-        ${qs.map((q, i) => {
+        ${qs.length ? qs.map((q, i) => {
           const pts = Number(q.points) || 1;
           const given = answers[i] ?? answers[String(i)] ?? "Aucune réponse enregistrée.";
-          return `<div class="exam-question"><h4>Question ${i + 1} (${pts} pt${pts > 1 ? "s" : ""}) : ${esc(q.question || "")}</h4><p><b>Réponse :</b> ${esc(String(given))}</p><label>Points (max ${pts})</label><input type="number" name="pts_${i}" min="0" max="${pts}" step="0.5" value="${initialNotes[i]}" required></div>`;
-        }).join("")}
+          return `<div class="exam-question"><h4>Question ${i + 1} (${pts} pt${pts > 1 ? "s" : ""}) : ${esc(q.question || "")}</h4><p style="color:${q.correctAnswer && answersMatch(given, q.correctAnswer) ? '#15803d' : '#dc2626'};"><b>${q.correctAnswer && answersMatch(given, q.correctAnswer) ? '✓' : '✗'} Réponse de l'élève :</b> ${esc(Array.isArray(given) ? given.join(", ") : String(given))}</p>${q.correctAnswer ? `<p style="color:#15803d;"><b>✓ Bonne réponse :</b> ${esc(q.correctAnswer)}</p>` : ""}<label>Points attribués (max ${pts})</label><input type="number" name="pts_${i}" min="0" max="${pts}" step="0.5" value="${initialNotes[i]}" required></div>`;
+        }).join("") : `<div class="exam-question"><h4>Réponses soumises</h4>${renderQuestionAnswerPairs([], a.reponses, [])}</div>`}
         <div class="field"><label>Note totale (/ ${maxDefault}) *</label><input type="number" name="noteTotale" min="0" max="${maxDefault}" step="0.5" value="${initialTotal}" required></div>
-        <div class="field"><label>Commentaire</label><textarea name="commentaire">${esc(a.commentaire || "")}</textarea></div>
+        <div class="field"><label>Commentaire / Appréciation</label><textarea name="commentaire">${esc(a.commentaire || "")}</textarea></div>
         <div class="actions"><button class="btn primary" type="submit">Enregistrer la correction</button><button class="btn secondary" type="button" id="cancelInlineCorrBtn">Annuler</button></div>
       </form>
     </div>
   `;
+  area.scrollIntoView({ behavior: "smooth", block: "nearest" });
   const closeFn = () => { area.innerHTML = ""; };
   $("closeInlineCorr").onclick = closeFn;
   $("cancelInlineCorrBtn").onclick = closeFn;
@@ -2351,7 +2392,8 @@ function openInlineExamCorrection(sub){
     const finalScore = qs.length > 0 ? sumPts : Number(fd.get("noteTotale") || 0);
     try{
       await updateDocSafe(doc(db, "tentatives_examens", a.id), { notesQuestions, noteObtenue: finalScore, noteMax: maxDefault, commentaire: String(fd.get("commentaire") || "").trim(), statut: "termine", corrigePar: currentUser.uid, dateCorrection: stamp(), updatedAt: stamp() });
-      toast("Correction enregistrée.");
+      await logActivity({ type: "correction_examen", title: `Correction examen : ${sub.title}`, details: `Élève : ${sub.studentName} · Note : ${finalScore}/${maxDefault}`, classeId: a.classeId || "", targetStudentId: a.etudiantId || "" });
+      toast("Correction de l'examen enregistrée.");
       await renderRemisesSection(modules.find(x => x.id === "remises"));
     }catch(err){ toast(friendly(err), true); }
   };
@@ -2365,14 +2407,16 @@ function openInlineHomeworkCorrection(sub){
   const currentNote = r.note100 !== undefined && r.note100 !== "" ? Number(r.note100) : Number(r.noteObtenue || 0);
   area.innerHTML = `
     <div class="card" style="border:2px solid var(--b);background:#eff6ff;">
-      <div class="page-head"><div><h3>Correction devoir : ${esc(sub.title)}</h3><p class="muted">Élève : <b>${esc(sub.studentName)}</b></p></div><button class="btn secondary" type="button" id="closeInlineHwCorr">Fermer</button></div>
+      <div class="page-head"><div><h3>Correction devoir : ${esc(sub.title)}</h3><p class="muted">Élève : <b>${esc(sub.studentName)}</b> · Classe : <b>${esc(sub.className)}</b> · Soumis le : ${esc(sub.submittedLabel)}</p></div><button class="btn secondary" type="button" id="closeInlineHwCorr">Fermer</button></div>
+      <div class="exam-question"><h4>Travaux et réponses de l'élève</h4>${renderQuestionAnswerPairs(sub.questions, sub.answersSource, sub.attachments, true)}</div>
       <form id="inlineHwCorrForm">
         <div class="field"><label>Note sur ${maxDefault} *</label><input type="number" name="note100" min="0" max="${maxDefault}" step="0.5" value="${currentNote}" required></div>
-        <div class="field"><label>Commentaire</label><textarea name="commentaire">${esc(r.commentaire || "")}</textarea></div>
+        <div class="field"><label>Commentaire / Appréciation</label><textarea name="commentaire">${esc(r.commentaire || "")}</textarea></div>
         <div class="actions"><button class="btn primary" type="submit">Enregistrer la correction</button><button class="btn secondary" type="button" id="cancelInlineHwCorrBtn">Annuler</button></div>
       </form>
     </div>
   `;
+  area.scrollIntoView({ behavior: "smooth", block: "nearest" });
   const closeFn = () => { area.innerHTML = ""; };
   $("closeInlineHwCorr").onclick = closeFn;
   $("cancelInlineHwCorrBtn").onclick = closeFn;
@@ -2382,7 +2426,8 @@ function openInlineHomeworkCorrection(sub){
     const noteVal = Number(fd.get("note100") || 0);
     try{
       await updateDocSafe(doc(db, "remises", r.id), { note100: noteVal, noteObtenue: noteVal, noteMax: maxDefault, commentaire: String(fd.get("commentaire") || "").trim(), statut: "corrige", corrigePar: currentUser.uid, dateCorrection: stamp(), updatedAt: stamp() });
-      toast("Correction enregistrée.");
+      await logActivity({ type: "correction_devoir", title: `Correction devoir : ${sub.title}`, details: `Élève : ${sub.studentName} · Note : ${noteVal}/${maxDefault}`, targetStudentId: r.etudiantId || "" });
+      toast("Correction du devoir enregistrée.");
       await renderRemisesSection(modules.find(x => x.id === "remises"));
     }catch(err){ toast(friendly(err), true); }
   };
@@ -2438,13 +2483,20 @@ async function renderModule(m){
 
   const canAdd = canAddModule(m.id), canEdit = canEditModule(m.id);
   const catLabels = { etudiants: "Étudiants", professeurs: "Professeurs", administrateurs: "Administrateurs", tous: "Tous", non_categorisee: "Non catégorisée" };
+  const isBiblio = m.id === "documents";
 
   $("pageContent").innerHTML = `
     <div class="card">
       <div class="page-head">
         <div><h3>${esc(m.title)}</h3><p class="muted">${records.length} élément(s) disponible(s)</p></div>
-        ${canAdd ? `<button id="addRecord" class="btn primary" type="button">＋ Ajouter</button>` : ""}
+        ${canAdd ? `<button id="addRecord" class="btn primary" type="button">＋ ${isBiblio ? "Ajouter un document" : "Ajouter"}</button>` : ""}
       </div>
+      ${isBiblio ? `
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div class="field"><label for="docSearchInput">Rechercher dans la bibliothèque</label><input id="docSearchInput" type="search" placeholder="Titre, livre PDF, fiche, mot-clé..."></div>
+          <div class="field"><label for="docSubjectFilter">Filtrer par matière</label><input id="docSubjectFilter" type="text" placeholder="Ex : Mathématiques, Histoire..."></div>
+        </div>
+      ` : ""}
       <div id="recordFormArea"></div>
       <div class="table-wrap">
         <table>
@@ -2452,8 +2504,9 @@ async function renderModule(m){
           <tbody id="moduleTableBody">
             ${records.map(r => {
               const alreadySubmitted = isStudent() && m.id === "devoirs" && studentRemises.some(sr => sr.devoirId === r.id);
+              const searchBlob = [r.titre, r.description, r.matiereId, r.categorieDoc, r.classeId].filter(Boolean).join(" ").toLowerCase();
               return `
-                <tr>
+                <tr data-item-search="${esc(searchBlob)}" data-item-matiere="${esc(String(r.matiereId || "").toLowerCase())}">
                   <td>
                     ${m.fields.map(([k, l]) => {
                       if(r[k] === undefined || r[k] === "") return "";
@@ -2464,6 +2517,9 @@ async function renderModule(m){
                       else if(k === "categorie") val = catLabels[normalizeAnnonceCategory(r)] || val;
                       return `<div><b>${esc(l)} :</b> ${k === "url" ? `<a href="${esc(r[k])}" target="_blank" rel="noopener noreferrer">Ouvrir / Télécharger</a>` : esc(val)}</div>`;
                     }).join("") || esc(r.titre || r.id)}
+                    ${m.id === "devoirs" && parseQuestions(r).length > 0 ? `<div class="muted" style="font-size:12px;margin-top:4px;">Questions incluses : ${parseQuestions(r).length}</div>` : ""}
+                    ${isStudent() && m.id === "devoirs" ? `<div style="margin-top:6px;"><span class="badge ${alreadySubmitted ? "" : "wait"}">${alreadySubmitted ? "Déjà soumis" : "Non soumis"}</span></div>` : ""}
+                    ${isStudent() && (m.id === "documents" || m.id === "videos") && r.url ? `<div style="margin-top:8px;"><a class="btn secondary" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">📥 Télécharger / Ouvrir</a></div>` : ""}
                   </td>
                   <td>
                     <div class="actions">
@@ -2481,14 +2537,32 @@ async function renderModule(m){
     </div>
   `;
 
+  if(isBiblio && $("docSearchInput") && $("docSubjectFilter")){
+    const filterDocs = () => {
+      const qTxt = $("docSearchInput").value.toLowerCase().trim();
+      const qMat = $("docSubjectFilter").value.toLowerCase().trim();
+      $("moduleTableBody").querySelectorAll("tr[data-item-search]").forEach(tr => {
+        const okTxt = !qTxt || (tr.dataset.itemSearch || "").includes(qTxt);
+        const okMat = !qMat || (tr.dataset.itemMatiere || "").includes(qMat) || (tr.dataset.itemSearch || "").includes(qMat);
+        tr.style.display = (okTxt && okMat) ? "" : "none";
+      });
+    };
+    $("docSearchInput").oninput = filterDocs;
+    $("docSubjectFilter").oninput = filterDocs;
+  }
+
   if($("addRecord")) $("addRecord").onclick = () => recordForm(m, null);
   $("pageContent").querySelectorAll("[data-submit-homework]").forEach(b => { b.onclick = () => { const dev = records.find(r => r.id === b.dataset.submitHomework); if(dev) ouvrirSoumissionDevoir(dev); }; });
   $("pageContent").querySelectorAll("[data-edit]").forEach(b => { b.onclick = () => { const rec = records.find(r => r.id === b.dataset.edit); if(rec) recordForm(m, rec); }; });
   $("pageContent").querySelectorAll("[data-del]").forEach(b => {
     b.onclick = async () => {
-      if(confirm("Supprimer cette donnée ?")){
-        try{ await deleteDocSafe(doc(db, m.collection, b.dataset.del)); toast("Supprimé."); await openPage(m.id, false); }
-        catch(e){ toast(friendly(e), true); }
+      if(confirm("Voulez-vous supprimer cette donnée ?")){
+        try{
+          await deleteDocSafe(doc(db, m.collection, b.dataset.del));
+          await logActivity({ type: m.id, title: `Suppression dans ${m.title}`, details: b.dataset.del });
+          toast("Supprimé avec succès.");
+          await openPage(m.id, false);
+        }catch(e){ toast(friendly(e), true); }
       }
     };
   });
@@ -2496,35 +2570,79 @@ async function renderModule(m){
 
 async function ouvrirSoumissionDevoir(devoir){
   if(!isStudent() || !currentUser || !devoir) return;
-  const devoirClasseId = String(devoir.classeId || "").trim();
-  const assigned = [...new Set([currentProfile?.classeId, ...(currentProfile?.classIds || [])].filter(Boolean))];
-  if(!devoirClasseId || !assigned.includes(devoirClasseId)) return toast("Votre classe ne correspond pas à ce devoir.", true);
-  if(devoir.dateLimite && Date.now() > parseDateMs(devoir.dateLimite, Infinity)) return toast("La date limite est dépassée.", true);
+  let freshProfile = currentProfile;
+  try{
+    const userSnap = await getDocCache(doc(db, "users", currentUser.uid));
+    if(userSnap.exists()){ freshProfile = { id: userSnap.id, ...userSnap.data() }; currentProfile = freshProfile; }
+  }catch(err){}
+  const dbStatus = String(freshProfile?.status || "").trim();
+  const dbRole = String(freshProfile?.role || "").trim().toLowerCase();
+  if(dbStatus !== "accepted" || !["eleve", "etudiant"].includes(dbRole)) return toast("Votre profil n'est pas autorisé à soumettre ce devoir.", true);
 
+  const profilClasseId = String(freshProfile?.classeId || "").trim();
+  const profilClassIds = Array.isArray(freshProfile?.classIds) ? freshProfile.classIds.map(id => String(id).trim()).filter(Boolean) : [];
+  const devoirClasseId = String(devoir.classeId || "").trim();
+  const assigned = [...new Set([profilClasseId, ...profilClassIds].filter(Boolean))];
+  if(!devoirClasseId || !assigned.includes(devoirClasseId)) return toast("Votre classe ne correspond pas à ce devoir.", true);
+  if(devoir.dateLimite && Date.now() > parseDateMs(devoir.dateLimite, Infinity)) return toast("La date limite de ce devoir est dépassée.", true);
+
+  try{
+    const existingSnap = await getDocsCache(query(collection(db, "remises"), where("devoirId", "==", devoir.id), where("etudiantId", "==", currentUser.uid)));
+    if(!existingSnap.empty){ toast("Vous avez déjà soumis ce devoir.", true); await openPage("devoirs", false); return; }
+  }catch(err){ return toast("Impossible de vérifier vos anciennes soumissions : " + friendly(err), true); }
+
+  const titre = devoir.titre || "Devoir";
   const zone = $("recordFormArea");
+  if(!zone) return;
   const qs = parseQuestions(devoir);
   const hasQuestions = qs.length > 0;
+  const hasTimer = Number(devoir.dureeMinutes || 0) > 0;
+  const durationMs = Number(devoir.dureeMinutes || 30) * 60000;
+  const startTime = Date.now();
+  let homeworkTimerInterval = null;
+
   zone.innerHTML = `
     <div class="card">
-      <h3>Effectuer le devoir : ${esc(devoir.titre || "Devoir")}</h3>
+      <h3>Effectuer le devoir : ${esc(titre)}</h3>
+      <p class="muted">${esc(devoir.description || "")}</p>
+      ${hasTimer ? `<div id="homeworkTimer" class="timer">⏱ Temps restant : --:--</div>` : ""}
       <form id="soumissionDevoirForm">
         ${hasQuestions ? qs.map((q, i) => `
           <div class="exam-question">
-            <h4>Question ${i + 1} (${Number(q.points) || 1} pt)</h4>
+            <h4>Question ${i + 1} — ${Number(q.points) || 1} point(s)</h4>
+            <div class="muted"><strong>Type :</strong> ${esc(questionTypeLabel(q.type))}</div>
             <p>${esc(q.question)}</p>
             ${q.type === "qcm" || q.type === "vrai_faux"
-              ? (q.options || ["Vrai", "Faux"]).map(o => `<label class="exam-option"><input type="radio" name="q${i}" value="${esc(o)}" required><span>${esc(o)}</span></label>`).join("")
-              : `<textarea name="q${i}" required></textarea>`}
+              ? (q.options || (q.type === "vrai_faux" ? ["Vrai", "Faux"] : [])).map(o => `<label class="exam-option"><input type="radio" name="q${i}" value="${esc(o)}" required><span>${esc(o)}</span></label>`).join("")
+              : q.type === "trou"
+                ? `<input type="text" name="q${i}" placeholder="Complétez la réponse..." required>`
+                : `<textarea name="q${i}" placeholder="Votre réponse..." required></textarea>`}
           </div>
-        `).join("") : `<div class="field"><label>Votre réponse *</label><textarea name="contenu" required></textarea></div>`}
-        <div class="field"><label>Lien document (optionnel)</label><input name="lienDocument" type="url"></div>
-        <div class="actions"><button class="btn primary" type="submit">Soumettre</button><button class="btn secondary" type="button" id="annulerSoumission">Annuler</button></div>
+        `).join("") : `<div class="field"><label>Votre réponse *</label><textarea name="contenu" required placeholder="Rédigez votre réponse ici..."></textarea></div>`}
+        <div class="field"><label>Lien document / Preuve (optionnel)</label><input name="lienDocument" type="url" placeholder="https://..."></div>
+        <div class="actions"><button class="btn primary" type="submit" id="submitHomeworkBtn">Soumettre le devoir</button><button class="btn secondary" id="annulerSoumission" type="button">Annuler</button></div>
       </form>
     </div>
   `;
-  $("annulerSoumission").onclick = () => { zone.innerHTML = ""; };
+
+  if(hasTimer && $("homeworkTimer")){
+    const updateHomeworkTimer = () => {
+      const left = durationMs - (Date.now() - startTime);
+      const s = Math.max(0, Math.ceil(left / 1000));
+      $("homeworkTimer").textContent = "⏱ Temps restant : " + String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+      $("homeworkTimer").classList.toggle("warning", left <= 60000);
+      if(left <= 0){ clearInterval(homeworkTimerInterval); toast("Temps écoulé ! Envoi automatique...", true); $("soumissionDevoirForm").requestSubmit(); }
+    };
+    updateHomeworkTimer();
+    homeworkTimerInterval = setInterval(updateHomeworkTimer, 1000);
+  }
+
+  $("annulerSoumission").onclick = () => { if(homeworkTimerInterval) clearInterval(homeworkTimerInterval); zone.innerHTML = ""; };
+
+  let isSubmitting = false;
   $("soumissionDevoirForm").onsubmit = async e => {
     e.preventDefault();
+    if(isSubmitting) return;
     const fd = new FormData(e.currentTarget);
     const reponsesObj = {};
     let scoreQCM = 0;
@@ -2536,20 +2654,30 @@ async function ouvrirSoumissionDevoir(devoir){
       });
     }
     const contenu = hasQuestions ? JSON.stringify(reponsesObj) : String(fd.get("contenu") || "").trim();
-    const remise = {
-      devoirId: devoir.id, titreDevoir: devoir.titre || "Devoir", etudiantId: currentUser.uid, etudiantEmail: currentUser.email || "",
-      classeId: devoirClasseId, contenu, reponses: hasQuestions ? reponsesObj : { 0: contenu }, questionsJSON: JSON.stringify(qs),
-      noteQCM: scoreQCM, noteObtenue: scoreQCM, statut: "soumis", dateRemise: stamp(), createdAt: stamp(), updatedAt: stamp()
-    };
-    if(devoir.professeurUid) remise.professeurUid = devoir.professeurUid;
-    if(devoir.professeurId) remise.professeurId = devoir.professeurId;
-    const lien = String(fd.get("lienDocument") || "").trim();
-    if(lien) remise.lienDocument = lien;
+    isSubmitting = true;
+    if($("submitHomeworkBtn")){ $("submitHomeworkBtn").disabled = true; $("submitHomeworkBtn").textContent = "Envoi en cours..."; }
+    if(homeworkTimerInterval) clearInterval(homeworkTimerInterval);
+
     try{
+      const remise = {
+        devoirId: devoir.id, titreDevoir: titre, etudiantId: currentUser.uid, etudiantEmail: currentUser.email || "",
+        classeId: devoirClasseId, contenu, reponses: hasQuestions ? reponsesObj : { 0: contenu }, questionsJSON: JSON.stringify(qs),
+        noteQCM: scoreQCM, noteObtenue: scoreQCM, statut: "soumis", dateRemise: stamp(), createdAt: stamp(), updatedAt: stamp()
+      };
+      if(devoir.professeurUid) remise.professeurUid = devoir.professeurUid;
+      if(devoir.professeurId) remise.professeurId = devoir.professeurId;
+      const lien = String(fd.get("lienDocument") || "").trim();
+      if(lien) remise.lienDocument = lien;
       await addDocSafe(collection(db, "remises"), remise);
+      await logActivity({ type: "remise", title: `Devoir remis : ${titre}`, details: `Classe : ${nomClasseLisible(devoirClasseId)}`, classeId: devoirClasseId, targetStudentId: currentUser.uid });
       toast("Devoir soumis avec succès.");
+      zone.innerHTML = "";
       await openPage("devoirs", false);
-    }catch(err){ toast(friendly(err), true); }
+    }catch(err){
+      toast(friendly(err), true);
+      isSubmitting = false;
+      if($("submitHomeworkBtn")){ $("submitHomeworkBtn").disabled = false; $("submitHomeworkBtn").textContent = "Soumettre le devoir"; }
+    }
   };
 }
 
@@ -2560,8 +2688,14 @@ async function recordForm(m, r){
   let classesDisponibles = [], matieresDisponibles = [];
   try{
     const [clsSnap, matSnap] = await Promise.all([getDocsCache(collection(db, "classes")), getDocsCache(collection(db, "matieres"))]);
-    classesDisponibles = clsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const allClasses = clsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
     matieresDisponibles = matSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if(isProfessor() && !isAdmin()){
+      const allowedIds = await getProfessorClassIds();
+      classesDisponibles = allowedIds.length > 0 ? allClasses.filter(c => allowedIds.includes(c.id) || allowedIds.includes(c.code) || allowedIds.includes(c.nom)) : allClasses;
+    }else{
+      classesDisponibles = allClasses;
+    }
   }catch(e){}
 
   area.innerHTML = `
@@ -2569,8 +2703,8 @@ async function recordForm(m, r){
       <h3>${r ? "Modifier" : "Ajouter"} — ${esc(m.title)}</h3>
       <form id="dataForm">
         <div class="form-grid">
-          ${m.fields.map(([k, l]) => {
-            const value = r?.[k] ?? "";
+          ${m.fields.filter(([k]) => !(isExam && k === "questionsJSON")).map(([k, l]) => {
+            let value = r?.[k] ?? "";
             const long = ["description", "contenu", "commentaire", "message"].includes(k);
             const num = ["note100", "note20", "noteDevoir", "noteExamen", "noteContinue", "coefficient", "dureeMinutes", "noteMax"].includes(k);
             const type = ["dateLimite", "dateDebut"].includes(k) ? "datetime-local" : (num ? "number" : "text");
@@ -2578,16 +2712,19 @@ async function recordForm(m, r){
               return `<div class="field"><label>${esc(l)}</label><select name="niveau"><option value="">-- Choisir un niveau --</option>${HAITI_LEVELS.map(lv => `<option value="${esc(lv)}" ${value === lv ? "selected" : ""}>${esc(lv)}</option>`).join("")}</select></div>`;
             }
             if(k === "classeId"){
-              return `<div class="field"><label>${esc(l)} *</label><select name="classeId" required><option value="">-- Choisir --</option>${classesDisponibles.map(c => `<option value="${esc(c.id)}" ${value === c.id ? "selected" : ""}>${esc(c.nom || c.code || c.id)}</option>`).join("")}</select></div>`;
+              return `<div class="field"><label>${esc(l)} *</label><select name="classeId" required><option value="">-- Choisir --</option>${classesDisponibles.map(c => `<option value="${esc(c.id)}" ${value === c.id || value === c.code ? "selected" : ""}>${esc(c.nom || c.code || c.id)}</option>`).join("")}</select></div>`;
             }
             if(k === "matiereId"){
-              return `<div class="field"><label>${esc(l)}</label><select name="matiereId"><option value="">-- Choisir --</option>${matieresDisponibles.map(mat => `<option value="${esc(mat.id)}" ${value === mat.id ? "selected" : ""}>${esc(mat.nom || mat.code || mat.id)}</option>`).join("")}</select></div>`;
+              return `<div class="field"><label>${esc(l)}</label><select name="matiereId"><option value="">-- Choisir --</option>${matieresDisponibles.map(mat => `<option value="${esc(mat.id)}" ${value === mat.id || value === mat.code ? "selected" : ""}>${esc(mat.nom || mat.code || mat.id)}</option>`).join("")}</select></div>`;
             }
             if(k === "categorie"){
               const currentCat = r ? normalizeAnnonceCategory(r) : "tous";
               return `<div class="field"><label>${esc(l)} *</label><select name="categorie" required><option value="etudiants" ${currentCat === "etudiants" ? "selected" : ""}>Étudiants</option><option value="professeurs" ${currentCat === "professeurs" ? "selected" : ""}>Professeurs</option><option value="administrateurs" ${currentCat === "administrateurs" ? "selected" : ""}>Administrateurs</option><option value="tous" ${currentCat === "tous" ? "selected" : ""}>Tous</option></select></div>`;
             }
-            return `<div class="field ${long ? "full" : ""}"><label>${esc(l)}</label>${long ? `<textarea name="${esc(k)}">${esc(value)}</textarea>` : `<input name="${esc(k)}" type="${type}" value="${esc(type === "datetime-local" && value ? String(value).slice(0, 16) : value)}">`}</div>`;
+            if(k === "cible"){
+              return `<div class="field"><label>${esc(l)}</label><select name="cible"><option value="tous" ${value === "tous" ? "selected" : ""}>Tous les utilisateurs</option><option value="professeurs" ${value === "professeurs" ? "selected" : ""}>Professeurs uniquement</option><option value="eleves" ${value === "eleves" ? "selected" : ""}>Élèves et étudiants uniquement</option></select></div>`;
+            }
+            return `<div class="field ${long ? "full" : ""}"><label>${esc(l)}</label>${long ? `<textarea name="${esc(k)}">${esc(value)}</textarea>` : `<input name="${esc(k)}" type="${type}" value="${esc(type === "datetime-local" && value ? String(value).slice(0, 16) : value)}" ${num ? 'min="0" step="any"' : ""} ${isExam && k === "titre" ? "required" : ""}>`}</div>`;
           }).join("")}
         </div>
         ${isExam ? examBuilder() : ""}
@@ -2611,16 +2748,28 @@ async function recordForm(m, r){
       data.statut = r?.statut || "publie";
     }
     if(isExam){
-      const questions = readBuilderQuestions();
+      let questions = [];
+      try{ questions = readBuilderQuestions(); }catch(error){ return toast(error?.message || "Veuillez vérifier les questions.", true); }
       data.questionsJSON = JSON.stringify(questions);
       data.dureeMinutes = Math.max(1, Number(data.dureeMinutes || 30));
-      data.noteMax = Number(data.noteMax || questions.reduce((s, q) => s + Number(q.points || 1), 0) || 20);
+      const baremeTotal = Number(data.noteMax);
+      if(!Number.isFinite(baremeTotal) || baremeTotal <= 0) return toast("Veuillez saisir un barème total supérieur à 0.", true);
+      data.noteMax = baremeTotal;
+      if(questions.length > 0){
+        const totalQuestions = questions.reduce((s, q) => s + Number(q.points || 0), 0);
+        if(Math.abs(totalQuestions - baremeTotal) > 0.001){
+          return toast(`Le total des points des questions (${totalQuestions}) doit être égal au barème choisi (${baremeTotal}).`, true);
+        }
+      }
+      data.statut = "publie";
+      data.publie = true;
     }
     try{
       data.updatedAt = stamp();
       if(r) await updateDocSafe(doc(db, m.collection, r.id), data);
       else { data.createdAt = stamp(); await addDocSafe(collection(db, m.collection), data); }
-      toast("Enregistré.");
+      await logActivity({ type: m.id, title: `${r ? "Mise à jour" : "Ajout"} (${m.title}) : ${data.titre || data.nom || r?.id || ""}`, details: data.commentaire || data.description || "", classeId: data.classeId || "", matiereId: data.matiereId || "", targetStudentId: data.etudiantId || "" });
+      toast("Effectué avec succès.");
       if(m.id === "examens") await renderExams();
       else await openPage(m.id, false);
     }catch(err){ toast(friendly(err), true); }
@@ -2628,7 +2777,17 @@ async function recordForm(m, r){
 }
 
 function examBuilder(){
-  return `<div class="full"><div class="field"><label>Type</label><select id="newQuestionType"><option value="qcm">QCM</option><option value="ecrit">Question ouverte</option><option value="vrai_faux">Vrai ou Faux</option><option value="trou">Texte à compléter</option></select></div><button class="btn secondary" id="addQuestion" type="button">＋ Ajouter une question</button><div id="questionBuilder"></div></div>`;
+  return `
+    <div class="full">
+      <div class="notice">Ajoutez des questions une par une ou importez plusieurs questions en bloc.</div>
+      <div class="field"><label>Type de la prochaine question</label><select id="newQuestionType"><option value="qcm">QCM (choix multiple)</option><option value="ecrit">Question ouverte (réponse libre)</option><option value="vrai_faux">Vrai ou Faux</option><option value="trou">Texte à compléter</option></select></div>
+      <button class="btn secondary" id="addQuestion" type="button">＋ Ajouter une question</button>
+      <hr>
+      <div class="field"><label>Importer plusieurs questions en bloc</label><textarea id="bulkQuestions" rows="8" placeholder="1. Quelle est la capitale d'Haïti ?\n\n2. Quelle planète est la plus proche du Soleil ?"></textarea></div>
+      <button class="btn primary" id="importBulkQuestions" type="button">Importer toutes les questions</button>
+      <div id="questionBuilder"></div>
+    </div>
+  `;
 }
 
 let builderQuestions = [];
@@ -2637,9 +2796,51 @@ function setupQuestionBuilder(qs){
   drawQuestionBuilder();
   if($("addQuestion")) $("addQuestion").onclick = () => {
     const type = $("newQuestionType").value;
-    builderQuestions.push({ type, question: "", points: 1, options: type === "vrai_faux" ? ["Vrai", "Faux"] : (type === "qcm" ? ["Option A", "Option B"] : []), correctAnswer: type === "vrai_faux" ? "Vrai" : "" });
+    builderQuestions.push({ type, question: "", points: 1, options: type === "vrai_faux" ? ["Vrai", "Faux"] : (type === "qcm" ? ["Option A", "Option B", "Option C"] : []), correctAnswer: type === "vrai_faux" ? "Vrai" : "" });
     drawQuestionBuilder();
   };
+  if($("importBulkQuestions")) $("importBulkQuestions").onclick = () => {
+    try{
+      const imported = parseBulkQuestions($("bulkQuestions").value);
+      if(!imported.length) throw new Error("Aucune question détectée.");
+      builderQuestions.push(...imported);
+      $("bulkQuestions").value = "";
+      drawQuestionBuilder();
+      toast(imported.length + " question(s) importée(s). Vérifiez-les avant d'enregistrer.");
+    }catch(err){ toast(err.message || "Erreur d'importation.", true); }
+  };
+}
+
+function parseBulkQuestions(raw){
+  const lines = String(raw || "").replace(/\r/g, "").split("\n");
+  const blocks = [];
+  let current = [];
+  for(const line of lines){
+    const trimmed = line.trim();
+    if(!trimmed){ if(current.length){ blocks.push(current); current = []; } continue; }
+    const isNew = /^(?:QUESTION\s*)?\d+\s*[.)\-:]\s*/i.test(trimmed) || /^\[(QCM|VF|VRAI-FAUX|TROU|VIDE|OUVERTE)\]/i.test(trimmed);
+    if(isNew && current.length){ blocks.push(current); current = []; }
+    current.push(trimmed);
+  }
+  if(current.length) blocks.push(current);
+  return blocks.map(block => {
+    let lines = [...block], first = lines.shift() || "", type = "ecrit";
+    const match = first.match(/^\[(QCM|VF|VRAI-FAUX|TROU|VIDE|OUVERTE)\]\s*/i);
+    if(match){
+      const tag = match[1].toUpperCase();
+      first = first.replace(match[0], "");
+      if(tag === "QCM") type = "qcm";
+      if(tag === "VF" || tag === "VRAI-FAUX") type = "vrai_faux";
+      if(tag === "TROU" || tag === "VIDE") type = "trou";
+      if(tag === "OUVERTE") type = "ecrit";
+    }
+    first = first.replace(/^(?:QUESTION\s*)?\d+\s*[.)\-:]\s*/i, "").trim();
+    const options = lines.filter(x => /^[A-D][).:-]\s*/i.test(x)).map(x => x.replace(/^[A-D][).:-]\s*/i, "").trim());
+    const answerLine = lines.find(x => /^(réponse|reponse|bonne réponse|bonne reponse)\s*:/i.test(x));
+    const correctAnswer = answerLine ? answerLine.replace(/^[^:]+:\s*/i, "").trim() : "";
+    if(options.length >= 2 && type === "ecrit") type = "qcm";
+    return { type, question: first, points: 1, options: type === "vrai_faux" ? ["Vrai", "Faux"] : (type === "qcm" ? options : []), correctAnswer: type === "vrai_faux" && !correctAnswer ? "Vrai" : correctAnswer };
+  }).filter(q => q.question);
 }
 
 function drawQuestionBuilder(){
@@ -2647,36 +2848,43 @@ function drawQuestionBuilder(){
   if(!area) return;
   area.innerHTML = builderQuestions.map((q, i) => `
     <div class="exam-question">
-      <h4>Question ${i + 1}</h4>
-      <div class="field"><label>Énoncé</label><textarea data-qtext="${i}" required>${esc(q.question || "")}</textarea></div>
+      <div class="page-head"><h4>Question ${i + 1}</h4><button type="button" class="btn danger" data-remove-q="${i}">Supprimer</button></div>
+      <div class="field"><label>Type</label><select data-qtype="${i}"><option value="qcm" ${q.type === "qcm" ? "selected" : ""}>QCM</option><option value="ecrit" ${q.type === "ecrit" ? "selected" : ""}>Question ouverte</option><option value="vrai_faux" ${q.type === "vrai_faux" ? "selected" : ""}>Vrai ou Faux</option><option value="trou" ${q.type === "trou" ? "selected" : ""}>Texte à compléter</option></select></div>
+      <div class="field"><label>Texte de la question</label><textarea data-qtext="${i}" required>${esc(q.question || "")}</textarea></div>
       <div class="field"><label>Points</label><input data-qpoints="${i}" type="number" min="0.5" step="0.5" value="${Number(q.points) || 1}"></div>
-      ${q.type === "qcm" ? `<div class="field"><label>Options (1 par ligne)</label><textarea data-qopts="${i}">${esc((q.options || []).join("\n"))}</textarea><label>Bonne réponse</label><input data-qcorrect="${i}" value="${esc(q.correctAnswer || "")}"></div>` : ""}
+      ${q.type === "qcm" ? `<div class="field"><label>Propositions (une par ligne)</label><textarea data-qopts="${i}">${esc((q.options || []).join("\n"))}</textarea><label>Bonne réponse</label><select data-qcorrect="${i}">${(q.options || []).map(o => `<option value="${esc(o)}" ${String(o) === String(q.correctAnswer) ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>` : ""}
       ${q.type === "vrai_faux" ? `<div class="field"><label>Bonne réponse</label><select data-qcorrect="${i}"><option value="Vrai" ${q.correctAnswer === "Vrai" ? "selected" : ""}>Vrai</option><option value="Faux" ${q.correctAnswer === "Faux" ? "selected" : ""}>Faux</option></select></div>` : ""}
-      ${q.type === "trou" ? `<div class="field"><label>Réponse attendue</label><input data-qcorrect="${i}" value="${esc(q.correctAnswer || "")}"></div>` : ""}
-      <button type="button" class="btn danger" data-remove-q="${i}">Supprimer</button>
+      ${q.type === "trou" ? `<div class="field"><label>Réponse attendue</label><input type="text" data-qcorrect="${i}" value="${esc(q.correctAnswer || "")}"></div>` : ""}
     </div>
   `).join("");
+  area.querySelectorAll("[data-qtype]").forEach(el => el.onchange = () => { const q = builderQuestions[Number(el.dataset.qtype)]; q.type = el.value; q.options = q.type === "qcm" ? ["Option A", "Option B"] : (q.type === "vrai_faux" ? ["Vrai", "Faux"] : []); q.correctAnswer = q.type === "vrai_faux" ? "Vrai" : ""; drawQuestionBuilder(); });
   area.querySelectorAll("[data-qtext]").forEach(el => el.oninput = () => { builderQuestions[Number(el.dataset.qtext)].question = el.value; });
   area.querySelectorAll("[data-qpoints]").forEach(el => el.oninput = () => { builderQuestions[Number(el.dataset.qpoints)].points = Number(el.value); });
-  area.querySelectorAll("[data-qopts]").forEach(el => el.onchange = () => { builderQuestions[Number(el.dataset.qopts)].options = el.value.split("\n").map(x => x.trim()).filter(Boolean); });
+  area.querySelectorAll("[data-qopts]").forEach(el => el.onchange = () => { const q = builderQuestions[Number(el.dataset.qopts)]; q.options = el.value.split("\n").map(x => x.trim()).filter(Boolean); q.correctAnswer = q.options[0] || ""; drawQuestionBuilder(); });
   area.querySelectorAll("[data-qcorrect]").forEach(el => { const fn = () => { builderQuestions[Number(el.dataset.qcorrect)].correctAnswer = el.value; }; el.onchange = fn; el.oninput = fn; });
   area.querySelectorAll("[data-remove-q]").forEach(el => el.onclick = () => { builderQuestions.splice(Number(el.dataset.removeQ), 1); drawQuestionBuilder(); });
 }
 
 function readBuilderQuestions(){
-  return builderQuestions.map(q => ({ ...q, question: String(q.question || "").trim(), points: Number(q.points) || 1 })).filter(q => q.question);
+  const result = builderQuestions.map(q => ({ ...q, question: String(q.question || "").trim(), points: Number(q.points) }));
+  for(const q of result){
+    if(!q.question || !Number.isFinite(q.points) || q.points <= 0) throw new Error("Chaque question doit avoir un texte et des points positifs.");
+    if(q.type === "qcm" && (!Array.isArray(q.options) || q.options.length < 2)) throw new Error("Chaque QCM doit comporter au moins 2 options.");
+    if(q.type === "trou" && !String(q.correctAnswer || "").trim()) throw new Error("Saisissez la réponse attendue pour chaque texte à compléter.");
+  }
+  return result;
 }
 
 function parseQuestions(exam){
   try{
     const val = exam?.questionsJSON;
     const q = Array.isArray(val) ? val : JSON.parse(val || "[]");
-    return Array.isArray(q) ? q.filter(x => x && typeof x.question === "string") : [];
+    return Array.isArray(q) ? q.filter(x => x && typeof x.question === "string" && ["qcm", "ecrit", "vrai_faux", "trou"].includes(x.type)) : [];
   }catch(e){ return []; }
 }
 
 function questionTypeLabel(type){
-  return ({ qcm: "Choix multiple (QCM)", vrai_faux: "Vrai ou Faux", trou: "Texte à compléter", ecrit: "Question ouverte" })[type] || "Question";
+  return ({ qcm: "Choix multiple (QCM)", vrai_faux: "Vrai ou Faux", trou: "Texte à compléter", ecrit: "Question ouverte (réponse libre)" })[type] || "Question";
 }
 
 function fmtTime(ms){ const s = Math.max(0, Math.ceil(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
@@ -2687,23 +2895,108 @@ async function renderExams(){
   examSubmittedLock = false;
   if(isAdmin() || isProfessor()) return renderTeacherExams();
   const cl = currentProfile.classeId;
-  if(!cl){ $("pageContent").innerHTML = '<div class="card">Aucune classe assignée.</div>'; return; }
+  if(!cl){ $("pageContent").innerHTML = '<div class="card"><h3>Examens</h3><div class="notice">Votre compte n\'a pas de classe assignée.</div></div>'; return; }
   const snap = await getDocsCache(query(collection(db, "examens"), where("classeId", "==", cl)));
-  const exams = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(isPublishedItem);
+  const now = Date.now();
+  const exams = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(isPublishedItem).filter(e => now <= (e.dateLimite ? parseDateMs(e.dateLimite, Infinity) : Infinity));
   const attempts = (await getDocsCache(query(collection(db, "tentatives_examens"), where("etudiantId", "==", currentUser.uid)))).docs.map(d => ({ id: d.id, ...d.data() }));
   const examsToShow = exams.filter(e => !attempts.some(a => (a.examenId === e.id || a.examId === e.id) && a.statut === "termine"));
-  $("pageContent").innerHTML = `<div class="card"><h3>Mes examens (${examsToShow.length})</h3>${examsToShow.map(e => `<div class="exam-question">${renderExamDetailedCards(e, false)}${available(e) ? `<button class="btn primary" type="button" data-start="${esc(e.id)}">Commencer</button>` : `<span class="badge wait">Hors période</span>`}</div>`).join("") || '<p class="muted">Aucun examen disponible.</p>'}</div>`;
-  $("pageContent").querySelectorAll("[data-start]").forEach(b => b.onclick = () => startExam(exams.find(e => e.id === b.dataset.start), null));
+  $("pageContent").innerHTML = `
+    <div class="card">
+      <h3>Mes examens (${examsToShow.length})</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Examen & Détails</th><th>Statut</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${examsToShow.map(e => {
+              const ongoing = attempts.find(x => (x.examenId === e.id || x.examId === e.id) && x.statut === "en_cours");
+              return `<tr><td>${renderExamDetailedCards(e, false)}</td><td>${ongoing ? '<span class="badge wait">En cours</span>' : '<span class="badge info">Disponible</span>'}</td><td>${available(e) ? `<button class="btn primary" type="button" data-start="${esc(e.id)}">${ongoing ? "Continuer" : "Commencer"}</button>` : "Hors période"}</td></tr>`;
+            }).join("") || '<tr><td colspan="3">Aucun examen disponible.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  $("pageContent").querySelectorAll("[data-start]").forEach(b => b.onclick = () => startExam(exams.find(e => e.id === b.dataset.start), attempts.find(a => (a.examenId === b.dataset.start || a.examId === b.dataset.start) && a.statut === "en_cours")));
 }
 
 async function renderTeacherExams(){
-  const exams = isAdmin()
-    ? (await getDocsCache(collection(db, "examens"))).docs.map(d => ({ id: d.id, ...d.data() }))
-    : (await getDocsCache(query(collection(db, "examens"), where("professeurUid", "==", currentUser.uid)))).docs.map(d => ({ id: d.id, ...d.data() }));
-  $("pageContent").innerHTML = `<div class="card"><div class="page-head"><h3>Examens (${exams.length})</h3><button id="createExam" class="btn primary" type="button">＋ Créer un examen</button></div><div id="recordFormArea"></div>${exams.map(e => `<div class="exam-question">${renderExamDetailedCards(e, true)}<div class="actions"><button class="btn secondary" type="button" data-edit-exam="${esc(e.id)}">Modifier</button><button class="btn danger" type="button" data-delete-exam="${esc(e.id)}">Supprimer</button></div></div>`).join("")}</div>`;
+  let exams = [];
+  if(isAdmin()){
+    exams = (await getDocsCache(collection(db, "examens"))).docs.map(d => ({ id: d.id, ...d.data() }));
+  }else{
+    const [b1, b2] = await Promise.all([
+      getDocsCache(query(collection(db, "examens"), where("professeurUid", "==", currentUser.uid))),
+      getDocsCache(query(collection(db, "examens"), where("professeurId", "==", currentUser.uid)))
+    ]);
+    const map = new Map();
+    [...b1.docs, ...b2.docs].forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
+    exams = Array.from(map.values());
+  }
+  $("pageContent").innerHTML = `
+    <div class="card">
+      <div class="page-head"><h3>Gestion des examens (${exams.length})</h3><button id="createExam" class="btn primary" type="button">＋ Créer un examen</button></div>
+      <div id="recordFormArea"></div>
+      <div id="examExtra"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Examen, métadonnées & questions</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${exams.map(e => `
+              <tr>
+                <td>${renderExamDetailedCards(e, true)}</td>
+                <td><div class="actions"><button class="btn secondary" type="button" data-edit-exam="${esc(e.id)}">Modifier</button><button class="btn primary" type="button" data-attempts="${esc(e.id)}">Tentatives</button><button class="btn danger" type="button" data-delete-exam="${esc(e.id)}">Supprimer</button></div></td>
+              </tr>
+            `).join("") || '<tr><td colspan="2">Aucun examen.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
   $("createExam").onclick = () => recordForm(modules.find(x => x.id === "examens"), null);
   $("pageContent").querySelectorAll("[data-edit-exam]").forEach(b => b.onclick = () => recordForm(modules.find(m => m.id === "examens"), exams.find(x => x.id === b.dataset.editExam)));
-  $("pageContent").querySelectorAll("[data-delete-exam]").forEach(b => b.onclick = async () => { if(confirm("Supprimer ?")){ await deleteDocSafe(doc(db, "examens", b.dataset.deleteExam)); await renderExams(); } });
+  $("pageContent").querySelectorAll("[data-attempts]").forEach(b => b.onclick = () => showAttempts(exams.find(x => x.id === b.dataset.attempts)));
+  $("pageContent").querySelectorAll("[data-delete-exam]").forEach(b => b.onclick = async () => { if(confirm("Supprimer cet examen ?")){ await deleteDocSafe(doc(db, "examens", b.dataset.deleteExam)); await renderExams(); } });
+}
+
+async function showAttempts(exam){
+  const area = $("examExtra");
+  area.innerHTML = '<div class="card">Chargement des tentatives...</div>';
+  try{
+    const snaps = isAdmin()
+      ? await Promise.all([getDocsCache(query(collection(db, "tentatives_examens"), where("examenId", "==", exam.id)))])
+      : await Promise.all([
+          getDocsCache(query(collection(db, "tentatives_examens"), where("examenId", "==", exam.id), where("professeurUid", "==", currentUser.uid))),
+          getDocsCache(query(collection(db, "tentatives_examens"), where("examenId", "==", exam.id), where("professeurId", "==", currentUser.uid)))
+        ]);
+    const rowsMap = new Map();
+    snaps.forEach(s => s.docs.forEach(d => rowsMap.set(d.id, { id: d.id, ...d.data() })));
+    const rows = Array.from(rowsMap.values()), qs = parseQuestions(exam);
+    area.innerHTML = `<div class="card"><h3>Tentatives — ${esc(exam.titre)}</h3><div class="table-wrap"><table><thead><tr><th>Élève</th><th>Questions et réponses</th><th>Note</th><th>Statut</th><th>Action</th></tr></thead><tbody>${rows.map(a => `<tr><td>${esc(nomUtilisateurLisible(a.etudiantId) || a.etudiantEmail)}</td><td>${renderQuestionAnswerPairs(qs, a.reponses)}</td><td>${Number(a.noteObtenue || 0)} / ${Number(a.noteMax || exam.noteMax || 0)}</td><td>${esc(a.statut)}</td><td>${a.statut === "termine" ? `<button class="btn primary" type="button" data-grade="${esc(a.id)}">Corriger examen</button>` : "—"}</td></tr>`).join("") || '<tr><td colspan="5">Aucune tentative.</td></tr>'}</tbody></table></div><div id="gradeArea"></div></div>`;
+    area.querySelectorAll("[data-grade]").forEach(b => b.onclick = () => gradeAttempt(rows.find(a => a.id === b.dataset.grade), exam));
+  }catch(e){ area.innerHTML = `<div class="notice">${esc(friendly(e))}</div>`; }
+}
+
+async function gradeAttempt(a, exam){
+  const qs = parseQuestions(exam), answers = a.reponses || {}, area = $("gradeArea");
+  const maxDefault = Number(exam.noteMax) > 0 ? Number(exam.noteMax) : (qs.reduce((s, q) => s + (Number(q.points) || 1), 0) || 20);
+  const initialNotes = {}; let initialTotal = 0;
+  qs.forEach((q, i) => {
+    const saved = (a.notesQuestions || {})[i];
+    const auto = ["qcm", "vrai_faux", "trou"].includes(q.type) && answersMatch(answers[i], q.correctAnswer) ? (Number(q.points) || 1) : 0;
+    initialNotes[i] = saved !== undefined ? Number(saved) : auto;
+    initialTotal += initialNotes[i];
+  });
+  area.innerHTML = `<div class="card" style="margin-top:12px;"><h4>Correction — ${esc(nomUtilisateurLisible(a.etudiantId) || a.etudiantEmail)}</h4><form id="gradeForm">${qs.map((q, i) => `<div class="exam-question"><h4>Question ${i + 1} (${Number(q.points) || 1} pts) : ${esc(q.question)}</h4><p><b>Réponse :</b> ${esc(answers[i] || "Aucune réponse")}</p><input type="number" name="pts_${i}" min="0" max="${Number(q.points) || 1}" step="0.5" value="${initialNotes[i]}" required></div>`).join("")}<div class="field"><label>Note totale (/ ${maxDefault})</label><input type="number" name="noteTotale" min="0" max="${maxDefault}" step="0.5" value="${initialTotal}" required></div><div class="field"><label>Commentaire</label><textarea name="commentaire">${esc(a.commentaire || "")}</textarea></div><button class="btn primary" type="submit">Enregistrer la correction</button></form></div>`;
+  $("gradeForm").onsubmit = async e => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget), notesQuestions = {}; let sumPts = 0;
+    qs.forEach((q, i) => { const v = Number(fd.get("pts_" + i) || 0); notesQuestions[i] = v; sumPts += v; });
+    const finalScore = qs.length > 0 ? sumPts : Number(fd.get("noteTotale") || 0);
+    await updateDocSafe(doc(db, "tentatives_examens", a.id), { notesQuestions, noteObtenue: finalScore, noteMax: maxDefault, commentaire: String(fd.get("commentaire") || "").trim(), corrigePar: currentUser.uid, dateCorrection: stamp(), updatedAt: stamp() });
+    toast("Correction enregistrée.");
+    await showAttempts(exam);
+  };
 }
 
 async function startExam(exam, existing){
@@ -2713,6 +3006,7 @@ async function startExam(exam, existing){
   examSubmittedLock = false;
   let attempt = existing;
   if(!attempt){
+    if(!confirm(`Commencer « ${exam.titre} » ? Durée : ${Number(exam.dureeMinutes || 30)} minutes.`)) return;
     const start = Date.now(), duration = Math.max(1, Number(exam.dureeMinutes || 30)) * 60000;
     const data = { examenId: exam.id, titre: exam.titre || "", etudiantId: currentUser.uid, etudiantEmail: currentUser.email || "", classeId: exam.classeId || "", professeurUid: exam.professeurUid || exam.professeurId || "", debutMs: start, finMs: start + duration, dureeMinutes: Number(exam.dureeMinutes || 30), statut: "en_cours", reponses: {}, createdAt: stamp(), updatedAt: stamp() };
     const ref = await addDocSafe(collection(db, "tentatives_examens"), data);
@@ -2725,54 +3019,123 @@ async function startExam(exam, existing){
 function renderExamAttempt(){
   stopTimer();
   const exam = activeExam, a = activeAttempt, qs = parseQuestions(exam);
-  $("pageContent").innerHTML = `<div class="card"><h3>${esc(exam.titre)}</h3><div id="examTimer" class="timer">--:--</div><form id="answerForm">${qs.map((q, i) => `<div class="exam-question"><h4>Question ${i + 1}</h4><p>${esc(q.question)}</p>${q.type === "qcm" || q.type === "vrai_faux" ? (q.options || ["Vrai", "Faux"]).map(o => `<label class="exam-option"><input type="radio" name="q${i}" value="${esc(o)}" ${String(answerCache[i] ?? "") === String(o) ? "checked" : ""}><span>${esc(o)}</span></label>`).join("") : `<textarea name="q${i}">${esc(answerCache[i] || "")}</textarea>`}</div>`).join("")}<button id="submitExam" class="btn primary block" type="submit">Soumettre l'examen</button></form></div>`;
-  const updateTimer = () => {
-    const left = Number(a.finMs) - Date.now();
-    if($("examTimer")){ $("examTimer").textContent = "⏱ " + fmtTime(left); $("examTimer").classList.toggle("warning", left <= 60000); }
-    if(left <= 0){ stopTimer(); submitExam(true); }
-  };
+  $("pageContent").innerHTML = `<div class="card"><div class="page-head"><div><h3>${esc(exam.titre)}</h3><p class="muted">${esc(exam.description || "")}</p></div><button class="btn secondary" id="leaveExam" type="button">Quitter l'écran</button></div><div id="examTimer" class="timer">--:--</div><form id="answerForm">${qs.map((q, i) => `<div class="exam-question"><h4>Question ${i + 1} — ${Number(q.points) || 1} pt(s)</h4><div class="muted"><strong>Type :</strong> ${esc(questionTypeLabel(q.type))}</div><p>${esc(q.question)}</p>${q.type === "qcm" || q.type === "vrai_faux" ? (q.options || ["Vrai", "Faux"]).map(o => `<label class="exam-option"><input type="radio" name="q${i}" value="${esc(o)}" ${String(answerCache[i] ?? "") === String(o) ? "checked" : ""}><span>${esc(o)}</span></label>`).join("") : q.type === "trou" ? `<input type="text" name="q${i}" value="${esc(answerCache[i] || "")}">` : `<textarea name="q${i}">${esc(answerCache[i] || "")}</textarea>`}</div>`).join("")}<button id="submitExam" class="btn primary block" type="submit">Soumettre l'examen</button></form></div>`;
+  $("leaveExam").onclick = async () => { if(!examSubmittedLock && confirm("Quitter ? Le temps continuera de s'écouler.")){ await saveAnswers(false); stopTimer(); activeExam = null; activeAttempt = null; await openPage("examens", false); } };
+  const form = $("answerForm");
+  form.addEventListener("input", () => { if(!examSubmittedLock) saveAnswers(false); });
+  form.addEventListener("change", () => { if(!examSubmittedLock) saveAnswers(false); });
+  form.onsubmit = async e => { e.preventDefault(); if(!examSubmittedLock && confirm("Soumettre définitivement cet examen ?")) await submitExam(false); };
   updateTimer(); timerInterval = setInterval(updateTimer, 1000);
-  $("answerForm").onsubmit = async e => { e.preventDefault(); await submitExam(false); };
+}
+
+function collectAnswers(){
+  const form = $("answerForm"); if(!form) return answerCache;
+  const fd = new FormData(form), out = {};
+  parseQuestions(activeExam).forEach((q, i) => { const v = fd.get("q" + i); if(v !== null && String(v).trim()) out[i] = String(v).trim(); });
+  return out;
+}
+
+function saveAnswers(){
+  if(!activeAttempt || !$("answerForm") || examSubmittedLock) return Promise.resolve();
+  answerCache = collectAnswers();
+  const answers = { ...answerCache }, id = activeAttempt.id;
+  saveQueue = saveQueue.then(() => examSubmittedLock ? null : updateDocSafe(doc(db, "tentatives_examens", id), { reponses: answers, updatedAt: stamp() })).catch(() => {});
+  return saveQueue;
+}
+
+function updateTimer(){
+  if(!activeAttempt || !$("examTimer") || examSubmittedLock) return;
+  const left = Number(activeAttempt.finMs) - Date.now();
+  $("examTimer").textContent = "⏱ Temps restant : " + fmtTime(left);
+  $("examTimer").classList.toggle("warning", left <= 60000);
+  if(left <= 0){ stopTimer(); submitExam(true); }
 }
 
 async function submitExam(auto){
   if(!activeExam || !activeAttempt || examSubmittedLock) return;
   examSubmittedLock = true; stopTimer();
-  const fd = new FormData($("answerForm")), qs = parseQuestions(activeExam), answers = {}, notesQuestions = {};
+  const exam = activeExam, a = activeAttempt;
+  if($("answerForm")) answerCache = collectAnswers();
+  const answers = { ...answerCache }, qs = parseQuestions(exam), notesQuestions = {};
   let autoScore = 0;
   qs.forEach((q, i) => {
-    const v = String(fd.get("q" + i) || "").trim();
-    answers[i] = v;
-    const sc = ["qcm", "vrai_faux", "trou"].includes(q.type) && q.correctAnswer && answersMatch(v, q.correctAnswer) ? (Number(q.points) || 1) : 0;
-    notesQuestions[i] = sc; autoScore += sc;
+    const given = String(answers[i] || "").trim(), isObj = ["qcm", "vrai_faux", "trou"].includes(q.type), pts = Number(q.points) || 1;
+    const sc = isObj && q.correctAnswer && given && answersMatch(given, q.correctAnswer) ? pts : 0;
+    notesQuestions[i] = sc; if(isObj) autoScore += sc;
   });
-  const maxDefault = qs.reduce((s, q) => s + (Number(q.points) || 1), 0);
-  await updateDocSafe(doc(db, "tentatives_examens", activeAttempt.id), { reponses: answers, notesQuestions, noteObtenue: autoScore, noteMax: maxDefault, statut: "termine", remisAutomatiquement: !!auto, dateRemise: stamp(), updatedAt: stamp() });
-  activeExam = null; activeAttempt = null;
-  toast(auto ? "Examen soumis automatiquement." : "Examen soumis.");
-  await openPage("examens", false);
+  const maxDefault = qs.reduce((t, q) => t + (Number(q.points) || 1), 0);
+  await saveQueue.catch(() => {});
+  await updateDocSafe(doc(db, "tentatives_examens", a.id), { reponses: answers, notesQuestions, noteObtenue: autoScore, noteMax: maxDefault, statut: "termine", remisAutomatiquement: !!auto, dateRemise: stamp(), updatedAt: stamp() });
+  await logActivity({ type: "examen_soumis", title: `Examen remis : ${exam.titre}`, details: auto ? "Remise automatique" : "Remise par l'élève", classeId: exam.classeId || "", targetStudentId: currentUser.uid });
+  activeExam = null; activeAttempt = null; answerCache = {};
+  $("pageContent").innerHTML = `<div class="card"><h3>✅ Examen soumis avec succès</h3><div class="notice">${auto ? "Temps écoulé. Votre examen a été transmis automatiquement." : "Votre examen a bien été enregistré et transmis."}</div><p><strong>Note automatique :</strong> ${autoScore}/${maxDefault}</p><button class="btn primary" id="backExams" type="button">Retourner aux examens</button></div>`;
+  $("backExams").onclick = () => openPage("examens", false);
+}
+
+function telechargerPhotoCours(photoData, nomFichier){
+  if(!photoData) return toast("Photo introuvable.", true);
+  try{ const a = document.createElement("a"); a.href = photoData; a.download = nomFichier; document.body.appendChild(a); a.click(); a.remove(); toast("Téléchargement lancé."); }
+  catch(e){ window.open(photoData, "_blank"); }
 }
 
 async function renderNotesCours(){
   const teacher = isAdmin() || isProfessor();
-  const notes = isAdmin()
-    ? (await getDocsCache(collection(db, "notes_cours"))).docs.map(d => ({ id: d.id, ...d.data() }))
-    : (teacher
-      ? (await getDocsCache(query(collection(db, "notes_cours"), where("professeurUid", "==", currentUser.uid)))).docs.map(d => ({ id: d.id, ...d.data() }))
-      : (currentProfile?.classeId ? (await getDocsCache(query(collection(db, "notes_cours"), where("classeId", "==", currentProfile.classeId)))).docs.map(d => ({ id: d.id, ...d.data() })) : []));
-  $("pageContent").innerHTML = `<div class="card"><div class="page-head"><h3>Notes de cours (${notes.length})</h3>${teacher ? '<button id="newNote" class="btn primary" type="button">＋ Ajouter</button>' : ""}</div><div id="noteFormArea"></div>${notes.map(n => `<article class="course-note"><h3>${esc(n.titre || "")}</h3><p class="muted">Classe : ${esc(nomClasseLisible(n.classeId))}</p><div class="course-text">${esc(n.contenu || "")}</div>${n.audioDriveUrl ? renderDriveAudioBlock(n.audioDriveUrl) : ""}${n.youtubeUrl ? renderYouTubeBlock(n.youtubeUrl) : ""}</article>`).join("") || '<p class="muted">Aucune note.</p>'}</div>`;
-  if($("newNote")) $("newNote").onclick = () => noteForm(null);
+  let notes = [];
+  if(isAdmin()){
+    notes = (await getDocsCache(collection(db, "notes_cours"))).docs.map(d => ({ id: d.id, ...d.data() }));
+  }else if(teacher){
+    const [b1, b2] = await Promise.all([
+      getDocsCache(query(collection(db, "notes_cours"), where("professeurUid", "==", currentUser.uid))),
+      getDocsCache(query(collection(db, "notes_cours"), where("professeurId", "==", currentUser.uid)))
+    ]);
+    const map = new Map(); [...b1.docs, ...b2.docs].forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
+    notes = Array.from(map.values());
+  }else if(currentProfile?.classeId){
+    notes = (await getDocsCache(query(collection(db, "notes_cours"), where("classeId", "==", currentProfile.classeId)))).docs.map(d => ({ id: d.id, ...d.data() })).filter(isWithinDateWindow);
+  }
+  $("pageContent").innerHTML = `
+    <div class="card">
+      <div class="page-head"><h3>Notes de cours (${notes.length})</h3>${teacher ? '<button id="newNote" class="btn primary" type="button">＋ Ajouter une note</button>' : ""}</div>
+      <div id="noteFormArea"></div>
+      ${notes.map(n => {
+        const photosArr = Array.isArray(n.photosData) ? n.photosData : (n.photoData ? [n.photoData] : []);
+        const liensPhotos = Array.isArray(n.photosLiens) ? n.photosLiens : (n.photosLiens ? String(n.photosLiens).split(/\r?\n/) : []);
+        return `
+          <article class="course-note">
+            <h3>${esc(n.titre || "")}</h3>
+            <p class="muted">Classe : ${esc(nomClasseLisible(n.classeId))} · ${esc(nomMatiereLisible(n.matiereId))}</p>
+            <div class="course-text" id="noteText${esc(n.id)}">${esc(n.contenu || "")}</div>
+            ${n.audioDriveUrl ? renderDriveAudioBlock(n.audioDriveUrl) : ""}
+            ${n.youtubeUrl ? renderYouTubeBlock(n.youtubeUrl) : ""}
+            ${photosArr.map((p, idx) => `<div style="margin:12px 0;text-align:center;"><img src="${esc(p)}" alt="Photo de cours"><button class="btn primary" type="button" data-download-photo data-note-id="${esc(n.id)}" data-photo-index="${idx}">📥 Télécharger la photo</button></div>`).join("")}
+            ${liensPhotos.map((l, idx) => l ? `<div class="media-box"><a class="btn secondary" href="${esc(l)}" target="_blank" rel="noopener noreferrer">🔍 Photo ${idx + 1}</a></div>` : "").join("")}
+            <div class="actions" style="margin-top:10px;">
+              <button class="btn secondary" type="button" data-copy-note="${esc(n.id)}">📋 Copier le texte</button>
+              ${teacher && (isAdmin() || n.professeurUid === currentUser?.uid || n.professeurId === currentUser?.uid) ? `<button class="btn secondary" type="button" data-edit-note="${esc(n.id)}">Modifier</button><button class="btn danger" type="button" data-del-note="${esc(n.id)}">Supprimer</button>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("") || '<div class="notice">Aucune note de cours.</div>'}
+    </div>
+  `;
+  if(teacher && $("newNote")) $("newNote").onclick = () => noteForm(null);
+  $("pageContent").querySelectorAll("[data-download-photo]").forEach(b => b.onclick = () => { const note = notes.find(x => x.id === b.dataset.noteId); const p = (Array.isArray(note?.photosData) ? note.photosData : [note?.photoData])[Number(b.dataset.photoIndex)]; telechargerPhotoCours(p, `note-${note.id}.jpg`); });
+  $("pageContent").querySelectorAll("[data-copy-note]").forEach(b => b.onclick = async () => { try{ await navigator.clipboard.writeText($("noteText" + b.dataset.copyNote)?.innerText || ""); toast("Texte copié."); }catch{ toast("Copiez manuellement.", true); } });
+  $("pageContent").querySelectorAll("[data-edit-note]").forEach(b => b.onclick = () => noteForm(notes.find(n => n.id === b.dataset.editNote)));
+  $("pageContent").querySelectorAll("[data-del-note]").forEach(b => b.onclick = async () => { if(confirm("Supprimer cette note ?")){ await deleteDocSafe(doc(db, "notes_cours", b.dataset.delNote)); await renderNotesCours(); toast("Supprimé."); } });
 }
 
 async function noteForm(n){
   const area = $("noteFormArea");
-  const classes = (await getDocsCache(collection(db, "classes"))).docs.map(d => ({ id: d.id, ...d.data() }));
-  area.innerHTML = `<div class="card"><form id="noteForm"><div class="field"><label>Titre *</label><input name="titre" required value="${esc(n?.titre || "")}"></div><div class="field"><label>Classe *</label><select name="classeId" required>${classes.map(c => `<option value="${esc(c.id)}">${esc(c.nom || c.id)}</option>`).join("")}</select></div><div class="field"><label>Contenu</label><textarea name="contenu">${esc(n?.contenu || "")}</textarea></div><div class="field"><label>Lien audio Drive</label><input name="audioDriveUrl" type="url" value="${esc(n?.audioDriveUrl || "")}"></div><div class="field"><label>Lien YouTube</label><input name="youtubeUrl" type="url" value="${esc(n?.youtubeUrl || "")}"></div><button class="btn primary" type="submit">Enregistrer</button></form></div>`;
+  const [clsSnap, matSnap] = await Promise.all([getDocsCache(collection(db, "classes")), getDocsCache(collection(db, "matieres"))]);
+  const classes = clsSnap.docs.map(d => ({ id: d.id, ...d.data() })), matieres = matSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+  area.innerHTML = `<div class="card"><h3>${n ? "Modifier" : "Nouvelle"} note de cours</h3><form id="noteForm"><div class="field"><label>Titre *</label><input name="titre" required value="${esc(n?.titre || "")}"></div><div class="form-grid"><div class="field"><label>Classe *</label><select name="classeId" required>${classes.map(c => `<option value="${esc(c.id)}" ${n?.classeId === c.id ? "selected" : ""}>${esc(c.nom || c.id)}</option>`).join("")}</select></div><div class="field"><label>Matière</label><select name="matiereId"><option value="">-- Choisir --</option>${matieres.map(m => `<option value="${esc(m.id)}" ${n?.matiereId === m.id ? "selected" : ""}>${esc(m.nom || m.id)}</option>`).join("")}</select></div></div><div class="field"><label>Texte du cours</label><textarea name="contenu">${esc(n?.contenu || "")}</textarea></div><div class="form-grid"><div class="field"><label>Lien audio Drive</label><input name="audioDriveUrl" type="url" value="${esc(n?.audioDriveUrl || "")}"></div><div class="field"><label>Lien YouTube</label><input name="youtubeUrl" type="url" value="${esc(n?.youtubeUrl || "")}"></div><div class="field"><label>Date début</label><input type="datetime-local" name="dateDebut" value="${esc(n?.dateDebut ? String(n.dateDebut).slice(0,16) : "")}"></div><div class="field"><label>Date limite</label><input type="datetime-local" name="dateLimite" value="${esc(n?.dateLimite ? String(n.dateLimite).slice(0,16) : "")}"></div></div><div class="field"><label>Liens photos Drive (1 par ligne)</label><textarea name="photosLiens">${esc(Array.isArray(n?.photosLiens) ? n.photosLiens.join("\n") : (n?.photosLiens || ""))}</textarea></div><div class="actions"><button class="btn primary" type="submit">Enregistrer</button><button class="btn secondary" id="cancelNote" type="button">Annuler</button></div></form></div>`;
+  $("cancelNote").onclick = () => { area.innerHTML = ""; };
   $("noteForm").onsubmit = async e => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const data = { titre: String(fd.get("titre") || "").trim(), classeId: String(fd.get("classeId") || "").trim(), contenu: String(fd.get("contenu") || "").trim(), audioDriveUrl: String(fd.get("audioDriveUrl") || "").trim(), youtubeUrl: String(fd.get("youtubeUrl") || "").trim(), professeurUid: currentUser.uid, professeurId: currentUser.uid, publie: true, statut: "publie", updatedAt: stamp(), createdAt: stamp() };
-    await addDocSafe(collection(db, "notes_cours"), data);
+    const data = { titre: String(fd.get("titre") || "").trim(), classeId: String(fd.get("classeId") || "").trim(), matiereId: String(fd.get("matiereId") || "").trim(), contenu: String(fd.get("contenu") || "").trim(), audioDriveUrl: String(fd.get("audioDriveUrl") || "").trim(), youtubeUrl: String(fd.get("youtubeUrl") || "").trim(), dateDebut: String(fd.get("dateDebut") || "").trim(), dateLimite: String(fd.get("dateLimite") || "").trim(), photosLiens: String(fd.get("photosLiens") || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean), professeurUid: n?.professeurUid || currentUser.uid, professeurId: n?.professeurId || currentUser.uid, publie: true, statut: "publie", updatedAt: stamp() };
+    if(n) await updateDocSafe(doc(db, "notes_cours", n.id), data); else { data.createdAt = stamp(); await addDocSafe(collection(db, "notes_cours"), data); }
     toast("Note enregistrée.");
     await renderNotesCours();
   };
@@ -2793,13 +3156,27 @@ function getCoef(res, matObj){
 
 async function renderBulletin(){
   let schoolInfo = { nom: PLATFORM_NAME, adresse: "Port-au-Prince, Haïti", email: ADMIN_EMAIL, logoUrl: "./icon-192.png", anneeScolaire: "2026 - 2027" };
-  try{ const cfg = await getDocCache(doc(db, "configuration", "etablissement_connaissances_plus")); if(cfg.exists()) schoolInfo = { ...schoolInfo, ...cfg.data() }; }catch(e){}
+  try{ const cfg = await getDocCache(doc(db, "configuration", "etablissement_inlv")); if(cfg.exists()) schoolInfo = { ...schoolInfo, ...cfg.data() }; }catch(e){}
 
   if(isAdmin() || isProfessor()){
-    const bulletins = isAdmin()
-      ? (await getDocsCache(collection(db, "bulletins"))).docs.map(d => ({ id: d.id, ...d.data() }))
-      : [];
-    $("pageContent").innerHTML = `<div class="card"><div class="page-head"><h3>🎓 Bulletins ${esc(PLATFORM_NAME)} (${bulletins.length})</h3><button class="btn secondary no-print" type="button" onclick="window.print()">🖨️ Imprimer / PDF</button></div><div class="table-wrap"><table><thead><tr><th>Élève</th><th>Classe</th><th>Période</th><th>Moyenne</th><th>Statut</th></tr></thead><tbody>${bulletins.map(b => `<tr><td>${esc(nomUtilisateurLisible(b.etudiantId))}</td><td>${esc(nomClasseLisible(b.classeId))}</td><td>${esc(b.periode)}</td><td>${esc(b.moyenne)} / 20</td><td>${b.publie ? '<span class="badge">Publié</span>' : '<span class="badge wait">Brouillon</span>'}</td></tr>`).join("") || '<tr><td colspan="5">Aucun bulletin.</td></tr>'}</tbody></table></div></div>`;
+    const bulletins = isAdmin() ? (await getDocsCache(collection(db, "bulletins"))).docs.map(d => ({ id: d.id, ...d.data() })) : [];
+    $("pageContent").innerHTML = `
+      <div class="card">
+        <div class="page-head"><h3>🎓 Carnet de notes & Bulletins ${esc(PLATFORM_NAME)} (${bulletins.length})</h3><button class="btn secondary no-print" type="button" onclick="window.print()">🖨️ Imprimer / PDF</button></div>
+        <div class="card no-print" style="background:#f8fafc;">
+          <h4>⚙️ Informations de l'établissement</h4>
+          <div class="form-grid">
+            <div class="field"><label>Nom</label><input id="cfgEcoleNom" value="${esc(schoolInfo.nom)}"></div>
+            <div class="field"><label>Année scolaire</label><input id="cfgEcoleAnnee" value="${esc(schoolInfo.anneeScolaire)}"></div>
+            <div class="field"><label>Adresse</label><input id="cfgEcoleAdresse" value="${esc(schoolInfo.adresse)}"></div>
+            <div class="field"><label>Logo URL</label><input id="cfgEcoleLogo" value="${esc(schoolInfo.logoUrl)}"></div>
+          </div>
+          ${isAdmin() ? `<button id="saveSchoolInfoBtn" class="btn secondary" type="button">Enregistrer les infos</button>` : ""}
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Élève</th><th>Classe</th><th>Période</th><th>Moyenne</th><th>Statut</th></tr></thead><tbody>${bulletins.map(b => `<tr><td>${esc(nomUtilisateurLisible(b.etudiantId))}</td><td>${esc(nomClasseLisible(b.classeId))}</td><td>${esc(b.periode)}</td><td>${esc(b.moyenne)} / 20</td><td>${b.publie ? '<span class="badge">Publié</span>' : '<span class="badge wait">Brouillon</span>'}</td></tr>`).join("") || '<tr><td colspan="5">Aucun bulletin.</td></tr>'}</tbody></table></div>
+      </div>
+    `;
+    if($("saveSchoolInfoBtn")) $("saveSchoolInfoBtn").onclick = async () => { await setDocSafe(doc(db, "configuration", "etablissement_inlv"), { nom: $("cfgEcoleNom").value.trim(), anneeScolaire: $("cfgEcoleAnnee").value.trim(), adresse: $("cfgEcoleAdresse").value.trim(), logoUrl: $("cfgEcoleLogo").value.trim(), updatedAt: stamp() }, { merge: true }); toast("Informations enregistrées."); };
     return;
   }
 
@@ -2814,7 +3191,7 @@ async function renderBulletin(){
 
   $("pageContent").innerHTML = `
     <div class="card">
-      <div class="page-head"><h3>🎓 Mon bulletin scolaire — ${esc(schoolInfo.nom)}</h3><button id="printStudentBulletinBtn" class="btn primary no-print" type="button" ${latestBulletin?.telechargePar === currentUser.uid ? "disabled" : ""}>📄 Imprimer / PDF</button></div>
+      <div class="page-head"><h3>🎓 Mon bulletin scolaire — ${esc(schoolInfo.nom)}</h3><button id="printStudentBulletinBtn" class="btn primary no-print" type="button" ${latestBulletin?.telechargePar === currentUser.uid ? "disabled" : ""}>📄 Télécharger / Imprimer en PDF</button></div>
       <div class="bulletin-summary-grid"><div class="bulletin-summary-box"><small>Moyenne générale</small><strong>${esc(String(moyGen))} / 20</strong></div></div>
       <div class="table-wrap"><table><thead><tr><th>Matière</th><th>Moyenne (/20)</th><th>Coef.</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(nomMatiereLisible(r.matiereId))}</td><td>${r.moy20.toFixed(2)}</td><td>${r.coef}</td></tr>`).join("") || '<tr><td colspan="3">Aucune note.</td></tr>'}</tbody></table></div>
     </div>
@@ -2931,3 +3308,4 @@ if("serviceWorker" in navigator){
 </script>
 </body>
 </html>
+
