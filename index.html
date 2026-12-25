@@ -3305,8 +3305,20 @@ async function renderUsers(){
     };
   });
 }      
+
 async function renderResourceControlSection(){
   if(!isAdmin()) return;
+
+  // Kalkile espas cache navigatè a
+  let localApproxBytes = 0;
+
+  try{
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      const v = localStorage.getItem(k) || "";
+      localApproxBytes += (k.length + v.length) * 2;
+    }
+  }catch(e){}
 
   const firebaseConsoleURL =
     "https://console.firebase.google.com/project/konesans-plus/firestore/databases/-default-/usage";
@@ -3330,6 +3342,13 @@ async function renderResourceControlSection(){
           <small>Stockage</small>
           <strong>Disponible dans Firebase</strong>
         </div>
+
+        <div class="stat">
+          <small>Cache utilisateur</small>
+          <strong style="font-size:18px;">
+            ${(localApproxBytes / 1024).toFixed(1)} Ko
+          </strong>
+        </div>
       </div>
 
       <p class="muted">
@@ -3348,6 +3367,7 @@ async function renderResourceControlSection(){
     </div>
   `;
 }
+
 async function renderBackup(){
   if(!isAdmin()) return;
   const out = {};
