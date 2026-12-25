@@ -1923,8 +1923,18 @@ async function renderMessages(){
     const uSnap = await getDocsCache(collection(db, "annuaire_utilisateurs"));
     const allUsers = uSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(u => u.id !== uid && u.status === "accepted");
     allUsers.forEach(u => {
-      cacheNomsUtilisateurs[u.id] = [u.nom, u.prenom].filter(Boolean).join(" ") || u.email || u.id;
-    });
+  cacheNomsUtilisateurs[u.id] =
+    [u.prenom, u.nom].filter(Boolean).join(" ") ||
+    u.displayName ||
+    u.email ||
+    "Utilisateur";
+});
+
+cacheNomsUtilisateurs[uid] =
+  [currentProfile?.prenom, currentProfile?.nom].filter(Boolean).join(" ") ||
+  currentUser.displayName ||
+  currentUser.email ||
+  "Utilisateur";
     const [sentSnap, receivedSnap] = await Promise.all([
       getDocsCache(query(collection(db, "messages"), where("senderUid", "==", uid), limit(120))),
       getDocsCache(query(collection(db, "messages"), where("recipientUid", "==", uid), limit(120)))
@@ -2013,7 +2023,7 @@ async function renderMessages(){
         return `
           <div class="msg-item ${isUnread ? "unread" : ""}">
             <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <strong>${esc(m.senderName || nomUtilisateurLisible(m.senderUid))}</strong>
+              <strong>${esc(nomUtilisateurLisible(m.senderUid))}</strong>
               <span class="muted" style="font-size:12px;">${esc(formatDateTimeFr(m.createdAt))}</span>
             </div>
             <div class="muted" style="font-size:12px;margin:2px 0;">
