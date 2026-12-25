@@ -496,7 +496,7 @@ async function addDocSafe(ref, ...args){
   return result;
 }
 
-let currentUser = null;
+let currentUser = ;
 let currentProfile = null;
 let currentPage = "accueil";
 let pageHistory = [];
@@ -914,22 +914,36 @@ function nomUtilisateurLisible(uid){
   return cacheNomsUtilisateurs[uid] || uid;
 }
 
+function nomClasseDocument(c){
+  return String(
+    c?.nom ||
+    c?.nomClasse ||
+    c?.libelle ||
+    c?.name ||
+    "Nom de classe manquant"
+  );
+}
+
 async function chargerNomsClasses(){
   if(!currentUser) return;
   try{
     const snap = await getDocsCache(collection(db, "classes"));
     snap.docs.forEach(d => {
       const data = d.data();
-      const nom = data.nom || data.code || d.id;
+      const nom = nomClasseDocument(data);
+
       cacheNomsClasses[d.id] = nom;
-      if(data.code) cacheNomsClasses[data.code] = nom;
+
+      if(data.code){
+        cacheNomsClasses[data.code] = nom;
+      }
     });
   }catch(e){}
 }
 
 function nomClasseLisible(id){
   if(!id) return "—";
-  return cacheNomsClasses[id] || id;
+  return cacheNomsClasses[id] || "Classe non identifiée";
 }
 
 async function chargerNomsMatieres(){
@@ -1140,7 +1154,7 @@ async function chargerClassesInscription(){
       return;
     }
     selectClasse.innerHTML = '<option value="">Choisir votre classe</option>' + classes.map(c =>
-      `<option value="${esc(c.id)}">${esc(c.nom || c.code || c.niveau || c.id)}</option>`
+      `<option value="${esc(c.id)}">${esc(nomClasseDocument(c))}</option>`
     ).join("");
   }catch(e){
     selectClasse.innerHTML = '<option value="">Impossible de charger les classes</option>';
@@ -2670,7 +2684,7 @@ async function recordForm(m, r){
               return `<div class="field"><label>${esc(l)}</label><select name="niveau"><option value="">-- Choisir un niveau --</option>${HAITI_LEVELS.map(lv => `<option value="${esc(lv)}" ${value === lv ? "selected" : ""}>${esc(lv)}</option>`).join("")}</select></div>`;
             }
             if(k === "classeId"){
-              return `<div class="field"><label>${esc(l)} *</label><select name="classeId" required><option value="">-- Choisir --</option>${classesDisponibles.map(c => `<option value="${esc(c.id)}" ${value === c.id || value === c.code ? "selected" : ""}>${esc(c.nom || c.code || c.id)}</option>`).join("")}</select></div>`;
+              return `<div class="field"><label>${esc(l)} *</label><select name="classeId" required><option value="">-- Choisir --</option>${classesDisponibles.map(c => `<option value="${esc(c.id)}" ${value === c.id || value === c.code ? "selected" : ""}>${esc(nomClasseDocument(c))}}</option>`).join("")}</select></div>`;
             }
             if(k === "matiereId"){
               return `<div class="field"><label>${esc(l)}</label><select name="matiereId"><option value="">-- Choisir --</option>${matieresDisponibles.map(mat => `<option value="${esc(mat.id)}" ${value === mat.id || value === mat.code ? "selected" : ""}>${esc(mat.nom || mat.code || mat.id)}</option>`).join("")}</select></div>`;
@@ -3094,7 +3108,7 @@ async function noteForm(n){
   const allClasses = clsSnap.docs.map(d => ({ id: d.id, ...d.data() })), matieres = matSnap.docs.map(d => ({ id: d.id, ...d.data() }));
   const allowedClassIds = isAdmin() ? allClasses.map(c => c.id) : await getProfessorClassIds();
   const classes = allClasses.filter(c => allowedClassIds.includes(c.id));
-  area.innerHTML = `<div class="card"><h3>${n ? "Modifier" : "Nouvelle"} note de cours</h3><form id="noteForm"><div class="field"><label>Titre *</label><input name="titre" required value="${esc(n?.titre || "")}"></div><div class="form-grid"><div class="field"><label>Classe *</label><select name="classeId" required><option value="">-- Choisir une classe --</option>${classes.map(c => `<option value="${esc(c.id)}" ${n?.classeId === c.id ? "selected" : ""}>${esc(c.nom || c.code || c.id)}</option>`).join("")}</select></div><div class="field"><label>Matière</label><select name="matiereId"><option value="">-- Choisir --</option>${matieres.map(m => `<option value="${esc(m.id)}" ${n?.matiereId === m.id ? "selected" : ""}>${esc(m.nom || m.id)}</option>`).join("")}</select></div></div><div class="field"><label>Texte du cours</label><textarea name="contenu">${esc(n?.contenu || "")}</textarea></div><div class="form-grid"><div class="field"><label>Lien audio Drive</label><input name="audioDriveUrl" type="url" value="${esc(n?.audioDriveUrl || "")}"></div><div class="field"><label>Lien YouTube</label><input name="youtubeUrl" type="url" value="${esc(n?.youtubeUrl || "")}"></div><div class="field"><label>Date début</label><input type="datetime-local" name="dateDebut" value="${esc(n?.dateDebut ? String(n.dateDebut).slice(0,16) : "")}"></div><div class="field"><label>Date limite</label><input type="datetime-local" name="dateLimite" value="${esc(n?.dateLimite ? String(n.dateLimite).slice(0,16) : "")}"></div></div><div class="field"><label>Liens photos Drive (1 par ligne)</label><textarea name="photosLiens">${esc(Array.isArray(n?.photosLiens) ? n.photosLiens.join("\n") : (n?.photosLiens || ""))}</textarea></div><div class="actions"><button class="btn primary" type="submit">Enregistrer</button><button class="btn secondary" id="cancelNote" type="button">Annuler</button></div></form></div>`;
+  area.innerHTML = `<div class="card"><h3>${n ? "Modifier" : "Nouvelle"} note de cours</h3><form id="noteForm"><div class="field"><label>Titre *</label><input name="titre" required value="${esc(n?.titre || "")}"></div><div class="form-grid"><div class="field"><label>Classe *</label><select name="classeId" required><option value="">-- Choisir une classe --</option>${classes.map(c => `<option value="${esc(c.id)}" ${n?.classeId === c.id ? "selected" : ""}>${esc(nomClasseDocument(c))}}</option>`).join("")}</select></div><div class="field"><label>Matière</label><select name="matiereId"><option value="">-- Choisir --</option>${matieres.map(m => `<option value="${esc(m.id)}" ${n?.matiereId === m.id ? "selected" : ""}>${esc(m.nom || m.id)}</option>`).join("")}</select></div></div><div class="field"><label>Texte du cours</label><textarea name="contenu">${esc(n?.contenu || "")}</textarea></div><div class="form-grid"><div class="field"><label>Lien audio Drive</label><input name="audioDriveUrl" type="url" value="${esc(n?.audioDriveUrl || "")}"></div><div class="field"><label>Lien YouTube</label><input name="youtubeUrl" type="url" value="${esc(n?.youtubeUrl || "")}"></div><div class="field"><label>Date début</label><input type="datetime-local" name="dateDebut" value="${esc(n?.dateDebut ? String(n.dateDebut).slice(0,16) : "")}"></div><div class="field"><label>Date limite</label><input type="datetime-local" name="dateLimite" value="${esc(n?.dateLimite ? String(n.dateLimite).slice(0,16) : "")}"></div></div><div class="field"><label>Liens photos Drive (1 par ligne)</label><textarea name="photosLiens">${esc(Array.isArray(n?.photosLiens) ? n.photosLiens.join("\n") : (n?.photosLiens || ""))}</textarea></div><div class="actions"><button class="btn primary" type="submit">Enregistrer</button><button class="btn secondary" id="cancelNote" type="button">Annuler</button></div></form></div>`;
   $("cancelNote").onclick = () => { area.innerHTML = ""; };
   $("noteForm").onsubmit = async e => {
     e.preventDefault();
@@ -3165,7 +3179,7 @@ async function renderBulletin(){
           <form id="createBulletinForm">
             <div class="form-grid">
               <div class="field"><label>Élève *</label><select name="etudiantId" required><option value="">-- Choisir --</option>${eleves.map(u => `<option value="${esc(u.id)}">${esc([u.prenom,u.nom].filter(Boolean).join(" ") || u.id)}</option>`).join("")}</select></div>
-              <div class="field"><label>Classe *</label><select name="classeId" required><option value="">-- Choisir --</option>${classesAutorisees.map(c => `<option value="${esc(c.id)}">${esc(c.nom || c.code || c.id)}</option>`).join("")}</select></div>
+              <div class="field"><label>Classe *</label><select name="classeId" required><option value="">-- Choisir --</option>${classesAutorisees.map(c => `<option value="${esc(c.id)}">${esc(nomClasseDocument(c))}}</option>`).join("")}</select></div>
               <div class="field"><label>Année scolaire</label><input name="anneeAcademique" value="${esc(schoolInfo.anneeScolaire)}"></div>
               <div class="field"><label>Trimestre / Période *</label><select name="periode" required><option value="">-- Choisir --</option><option>1er trimestre</option><option>2e trimestre</option><option>3e trimestre</option><option>Annuel</option></select></div>
               <div class="field full"><label>Observation générale</label><textarea name="observation" maxlength="1200"></textarea></div>
@@ -3284,7 +3298,7 @@ async function renderUsers(){
                 <td><b>${esc([u.prenom, u.nom].filter(Boolean).join(" ") || u.email || u.id)}</b><br><span class="muted">${esc(u.email || "")}</span></td>
                 <td><select data-role="${esc(u.id)}">${["eleve","etudiant","professeur","administrateur"].map(r => `<option value="${r}" ${u.role === r ? "selected" : ""}>${roleName(r)}</option>`).join("")}</select></td>
                 <td><select data-status="${esc(u.id)}">${["attente","accepted","refuse"].map(s => `<option value="${s}" ${u.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></td>
-                <td><select data-class="${esc(u.id)}"><option value="">-- Aucune --</option>${classes.map(c => `<option value="${esc(c.id)}" ${u.classeId === c.id ? "selected" : ""}>${esc(c.nom || c.id)}</option>`).join("")}</select></td>
+                <td><select data-class="${esc(u.id)}"><option value="">-- Aucune --</option>${classes.map(c => `<option value="${esc(c.id)}" ${u.classeId === c.id ? "selected" : ""}>${esc(nomClasseDocument(c))}}</option>`).join("")}</select></td>
                 <td><button class="btn primary" type="button" data-save="${esc(u.id)}">Enregistrer</button></td>
               </tr>
             `).join("")}
