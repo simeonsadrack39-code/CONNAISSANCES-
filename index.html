@@ -496,7 +496,7 @@ async function addDocSafe(ref, ...args){
   return result;
 }
 
-let currentUser = ;
+let currentUser = null;
 let currentProfile = null;
 let currentPage = "accueil";
 let pageHistory = [];
@@ -1246,6 +1246,8 @@ $("googleBtn").addEventListener("click", async () => {
 });
 
 $("logoutBtn").addEventListener("click", async () => {
+  if(role !== "professeur" && !classeId)
+  return authMessage("Veuillez choisir votre classe.", "error");
   if(confirm("Voulez-vous vous déconnecter ?")){
     stopTimer();
     await signOut(auth);
