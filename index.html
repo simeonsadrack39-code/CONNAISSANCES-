@@ -1140,30 +1140,64 @@ let registrationBusy = false;
 async function chargerClassesInscription(){
   const selectClasse = $("regClasse");
   if(!selectClasse) return;
-  selectClasse.innerHTML = '<option value="">Chargement des classes...</option>';
+
+  selectClasse.innerHTML = '<option value="">Chargement des classes et filières...</option>';
   selectClasse.disabled = true;
+
   try{
-    const snap = await getDocsCache(collection(db, "classes"));
-    const classes = snap.docs
+    const [classesSnap, filieresSnap] = await Promise.all([
+      getDocsCache(collection(db, "classes")),
+      getDocsCache(collection(db, "filieres"))
+    ]);
+
+    const classes = classesSnap.docs
       .map(d => ({ id: d.id, ...d.data() }))
       .filter(c => c.actif !== false && c.active !== false)
-      .sort((a,b) => String(a.nom || a.code || a.niveau || "").localeCompare(String(b.nom || b.code || b.niveau || ""), "fr"));
+      .sort((a,b) =>
+        String(a.nom || a.code || a.niveau || "")
+          .localeCompare(String(b.nom || b.code || b.niveau || ""), "fr")
+      );
 
-    if(!classes.length){
-      selectClasse.innerHTML = '<option value="">Aucune classe disponible</option>';
-      return;
+    const filieres = filieresSnap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .filter(f => f.actif !== false && f.active !== false)
+      .sort((a,b) =>
+        String(a.nom || a.code || "")
+          .localeCompare(String(b.nom || b.code || ""), "fr")
+      );
+
+    let options = '<option value="">Choisir une classe ou une filière</option>';
+
+    if(classes.length){
+      options += '<optgroup label="CLASSES">';
+      options += classes.map(c =>
+        `<option value="classe|${esc(c.id)}">${esc(nomClasseDocument(c))}</option>`
+      ).join("");
+      options += '</optgroup>';
     }
-    selectClasse.innerHTML = '<option value="">Choisir votre classe</option>' + classes.map(c =>
-      `<option value="${esc(c.id)}">${esc(nomClasseDocument(c))}</option>`
-    ).join("");
+
+    if(filieres.length){
+      options += '<optgroup label="FILIÈRES">';
+      options += filieres.map(f =>
+        `<option value="filiere|${esc(f.id)}">${esc(f.nom || f.code || "Filière sans nom")}</option>`
+      ).join("");
+      options += '</optgroup>';
+    }
+
+    if(!classes.length && !filieres.length){
+      options = '<option value="">Aucune classe ou filière disponible</option>';
+    }
+
+    selectClasse.innerHTML = options;
+
   }catch(e){
-    selectClasse.innerHTML = '<option value="">Impossible de charger les classes</option>';
-    authMessage("Impossible de charger les classes. Vérifiez la connexion.", "error");
+    console.error("Erreur chargement classes/filières :", e);
+    selectClasse.innerHTML = '<option value="">Impossible de charger les classes et filières</option>';
+    authMessage("Impossible de charger les classes et filières. Vérifiez les règles Firestore.", "error");
   }finally{
     selectClasse.disabled = false;
   }
 }
-
 function updateRegistrationFields(){
   const role = $("regRole").value;
   const professor = role === "professeur";
@@ -1197,7 +1231,18 @@ $("registerBtn").addEventListener("click", async () => {
   const prenom = $("regPrenom").value.trim();
   const telephone = $("regTelephone").value.trim();
   const niveau = $("regNiveau").value;
-  const classeId = $("regClasse").value.trim();
+  const choixAcademique = $("regClasse").value.trim();
+let classeId = "";
+let filiereId = "";
+
+if(choixAcademique){
+  const separateur = choixAcademique.indexOf("|");
+  const typeChoix = choixAcademique.substring(0, separateur);
+  const idChoix = choixAcademique.substring(separateur + 1);
+
+  if(typeChoix === "classe") classeId = idChoix;
+  if(typeChoix === "filiere") filiereId = idChoix;
+}
   const specialite = $("regSpecialite").value.trim();
 
   if(!email || !password) return authMessage("Veuillez entrer votre email et mot de passe.", "error");
@@ -1205,7 +1250,7 @@ $("registerBtn").addEventListener("click", async () => {
   if(!nom || !prenom || !telephone) return authMessage("Veuillez remplir le nom, le prénom et le téléphone.", "error");
   if(role === "professeur" && !specialite) return authMessage("Veuillez indiquer votre spécialité.", "error");
   if(role !== "professeur" && !niveau) return authMessage("Veuillez indiquer votre niveau.", "error");
-
+if(role !== "professeur" && !choixAcademique) return authMessage("Veuillez choisir une classe ou une filière.", "error");
   registrationBusy = true;
   btn.disabled = true;
   try{
@@ -1219,7 +1264,12 @@ $("registerBtn").addEventListener("click", async () => {
       updatedAt: stamp()
     };
     if(role === "professeur") profileData.specialite = specialite;
-    else { profileData.niveau = niveau; profileData.classeId = classeId; profileData.classIds = classeId ? [classeId] : []; }
+    else {
+  profileData.niveau = niveau;
+  profileData.classeId = classeId;
+  profileData.classIds = classeId ? [classeId] : [];
+  profileData.filiereId = filiereId;
+}
 
     await setDocSafe(doc(db, "users", credential.user.uid), { ...profileData, createdAt: stamp() }, { merge: true });
     await sendEmailVerification(credential.user);
@@ -1244,13 +1294,20 @@ $("googleBtn").addEventListener("click", async () => {
     authMessage(friendly(e), "error");
   }
 });
-
 $("logoutBtn").addEventListener("click", async () => {
-  if(role !== "professeur" && !classeId)
-  return authMessage("Veuillez choisir votre classe.", "error");
-  if(confirm("Voulez-vous vous déconnecter ?")){
+  if(!confirm("Voulez-vous vous déconnecter ?")) return;
+
+  const btn = $("logoutBtn");
+  btn.disabled = true;
+
+  try{
     stopTimer();
     await signOut(auth);
+  }catch(e){
+    console.error("Erreur déconnexion :", e);
+    toast("Impossible de se déconnecter : " + friendly(e), true);
+  }finally{
+    btn.disabled = false;
   }
 });
 
