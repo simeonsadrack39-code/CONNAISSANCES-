@@ -343,7 +343,7 @@ const HAITI_LEVELS = [
   "3ème secondaire",
   "2ème secondaire",
   "1ère secondaire",
-  "Philo"
+  "secondaire 4"
 ];
 
 const fb = getApps().length ? getApp() : initializeApp(firebaseConfig);
@@ -2003,7 +2003,7 @@ cacheNomsUtilisateurs[uid] =
             <label for="msgRecipient">Destinataire autorisé *</label>
             <select id="msgRecipient" name="recipientUid" required>
               <option value="">-- Sélectionner --</option>
-              ${recipients.map(r => `<option value="${esc(r.id)}" data-role="${esc(r.role || "")}" data-class="${esc(r.classeId || "")}">${esc([r.nom, r.prenom].filter(Boolean).join(" ") || r.email || r.id)} (${esc(roleName(r.role))}${r.classeId ? " · " + esc(nomClasseLisible(r.classeId)) : ""})</option>`).join("")}
+               ${recipients.map(r => `<option value="${esc(r.id)}" data-role="${esc(r.role || "")}" data-class="${esc(r.classeId || "")}">${esc([r.nom, r.prenom].filter(Boolean).join(" ") || "Utilisateur")}</option>`).join("")}
             </select>
           </div>
           ${isStudent() ? `<div class="field"><label for="msgClasse">Ma classe</label><select id="msgClasse" name="classeId"><option value="${esc(currentProfile?.classeId || "")}">${esc(nomClasseLisible(currentProfile?.classeId || ""))}</option></select></div>` : (isAdmin() ? `<div class="field"><label for="msgClasse">Classe (optionnel)</label><select id="msgClasse" name="classeId"><option value="">Toutes les classes</option>${Object.entries(cacheNomsClasses).filter(([id, nom]) => id !== nom).map(([id, nom]) => `<option value="${esc(id)}">${esc(nom)}</option>`).join("")}</select></div>` : "")}
@@ -3304,160 +3304,50 @@ async function renderUsers(){
       await renderUsers();
     };
   });
-}
-
+}      
 async function renderResourceControlSection(){
   if(!isAdmin()) return;
 
-  const cols = [
-    "users",
-    "annuaire_utilisateurs",
-    "etudiants",
-    "eleves",
-    "professeurs",
-    "departements",
-    "filieres",
-    "classes",
-    "matieres",
-    "annees_academiques",
-    "cours",
-    "devoirs",
-    "examens",
-    "tentatives_examens",
-    "remises",
-    "resultats",
-    "bulletins",
-    "documents",
-    "videos",
-    "notes_cours",
-    "annonces",
-    "affectations",
-    "inscriptions",
-    "horaires_cours",
-    "horaires_examens",
-    "configuration",
-    "statistiques"
-  ];
+  const firebaseConsoleURL =
+    "https://console.firebase.google.com/project/konesans-plus/firestore/databases/-default-/usage";
 
   $("pageContent").innerHTML = `
     <div class="card">
-      <h3>🛡️ Ressources Firestore — ${esc(PLATFORM_NAME)}</h3>
-      <p class="muted">Chargement des ressources...</p>
-    </div>
-  `;
-
-  const counts = await Promise.all(
-    cols.map(async c => {
-      try {
-        const count = await getCountCache(collection(db, c));
-
-        return {
-          collection: c,
-          count: Number(count) || 0,
-          error: false
-        };
-
-      } catch(error) {
-        console.warn(
-          "Erreur de comptage Firestore pour " + c,
-          error
-        );
-
-        return {
-          collection: c,
-          count: 0,
-          error: true
-        };
-      }
-    })
-  );
-
-  const totalDocs = counts.reduce(
-    (total, item) => total + (item.error ? 0 : item.count),
-    0
-  );
-
-  const successfulCollections = counts.filter(
-    item => !item.error
-  ).length;
-
-  const failedCollections = counts.filter(
-    item => item.error
-  ).length;
-
-  $("pageContent").innerHTML = `
-    <div class="card">
-
       <h3>🛡️ Ressources Firestore — ${esc(PLATFORM_NAME)}</h3>
 
       <div class="stats-grid">
-
         <div class="stat">
-          <small>Total des documents comptés</small>
-          <strong>${totalDocs}</strong>
+          <small>Suivi des ressources</small>
+          <strong>Firebase</strong>
         </div>
 
         <div class="stat">
-          <small>Collections suivies</small>
-          <strong>${cols.length}</strong>
+          <small>Lectures supplémentaires</small>
+          <strong>0</strong>
         </div>
 
         <div class="stat">
-          <small>Collections accessibles</small>
-          <strong>${successfulCollections}</strong>
+          <small>Stockage</small>
+          <strong>Disponible dans Firebase</strong>
         </div>
-
-        <div class="stat">
-          <small>Collections avec erreur</small>
-          <strong>${failedCollections}</strong>
-        </div>
-
       </div>
 
       <p class="muted">
-        Les comptages utilisent les autorisations Firestore
-        du compte administrateur. Les collections en erreur
-        ne sont pas incluses dans le total.
+        Pour consulter le stockage utilisé, le nombre de documents
+        et l'utilisation de Firestore, ouvrez la console Firebase.
+        Cette page ne lance aucune lecture supplémentaire dans Firestore.
       </p>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Collection</th>
-              <th>Documents</th>
-              <th>État</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            ${counts.map(item => `
-              <tr>
-                <td>${esc(item.collection)}</td>
-                <td>${item.error ? "—" : item.count}</td>
-                <td>
-                  ${item.error
-                    ? "Erreur d'accès"
-                    : "OK"}
-                </td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      </div>
-
-      <p class="muted">
-        Le nombre exact de lectures, d'écritures et le volume
-        de stockage en GB ne sont pas disponibles directement
-        depuis le SDK Firestore côté navigateur.
-        Consultez Firebase et Google Cloud Monitoring pour
-        ces statistiques.
-      </p>
-
+      <a
+        href="${firebaseConsoleURL}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn">
+        📊 Consulter les ressources Firebase
+      </a>
     </div>
   `;
 }
-
 async function renderBackup(){
   if(!isAdmin()) return;
   const out = {};
