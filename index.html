@@ -913,21 +913,43 @@ function nomUtilisateurLisible(uid){
   if(!uid) return "Non défini";
   return cacheNomsUtilisateurs[uid] || uid;
 }
-
 function nomClasseDocument(c){
-  return String(
-    c?.nom ||
-    c?.nomClasse ||
-    c?.libelle ||
-    c?.name ||
-    "Nom de classe manquant"
-  );
+  if(!c) return "Classe non identifiée";
+
+  const nom = String(
+    c.nom ||
+    c.nomClasse ||
+    c.nomComplet ||
+    c.libelle ||
+    c.name ||
+    c.titre ||
+    ""
+  ).trim();
+
+  if(nom) return nom;
+
+  const niveau = String(c.niveau || c.annee || "").trim();
+  const section = String(c.section || c.option || "").trim();
+
+  if(niveau && section) return `${niveau} ${section}`;
+  if(niveau) return niveau;
+
+  const classe = String(c.classe || "").trim();
+  if(classe) return classe;
+
+  const code = String(c.code || "").trim();
+  if(code) return code;
+
+  return "Classe sans nom";
 }
+
 
 async function chargerNomsClasses(){
   if(!currentUser) return;
+
   try{
     const snap = await getDocsCache(collection(db, "classes"));
+
     snap.docs.forEach(d => {
       const data = d.data();
       const nom = nomClasseDocument(data);
@@ -935,10 +957,12 @@ async function chargerNomsClasses(){
       cacheNomsClasses[d.id] = nom;
 
       if(data.code){
-        cacheNomsClasses[data.code] = nom;
+        cacheNomsClasses[String(data.code)] = nom;
       }
     });
-  }catch(e){}
+  }catch(e){
+    console.error("Erreur chargement des noms de classes :", e);
+  }
 }
 
 function nomClasseLisible(id){
