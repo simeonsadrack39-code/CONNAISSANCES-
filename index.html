@@ -1224,17 +1224,6 @@ $("registerBtn").addEventListener("click", async () => {
   const choixAcademique = $("regClasse").value.trim();
 const classeId = choixAcademique;
 const filiereId = "";
-let classeId = "";
-let filiereId = "";
-
-if(choixAcademique){
-  const separateur = choixAcademique.indexOf("|");
-  const typeChoix = choixAcademique.substring(0, separateur);
-  const idChoix = choixAcademique.substring(separateur + 1);
-
-  if(typeChoix === "classe") classeId = idChoix;
-  if(typeChoix === "filiere") filiereId = idChoix;
-}
   const specialite = $("regSpecialite").value.trim();
 
   if(!email || !password) return authMessage("Veuillez entrer votre email et mot de passe.", "error");
