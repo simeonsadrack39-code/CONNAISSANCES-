@@ -258,7 +258,7 @@ footer{text-align:center;padding:18px;color:var(--mut);font-size:12px;border-top
           </select>
         </div>
         <div class="field" id="regClasseField">
-          <label for="regClasse">Classe ou filière *</label>
+          <label for="regClasse">Classe *</label>
           <select id="regClasse" required>
             <option value="">Chargement des classes...</option>
           </select>
@@ -828,7 +828,7 @@ function renderExamDetailedCards(exam, includeCorrectAnswer = false){
       <div class="exam-meta-grid">
         <div class="exam-meta-item"><b>Matière</b>${esc(nomMatiereLisible(exam.matiereId))}</div>
         <div class="exam-meta-item"><b>Classe</b>${esc(nomClasseLisible(exam.classeId))}</div>
-        <div class="exam-meta-item"><b>Professeur</b>${esc(nomUtilisateurLisible(exam.professeurUid || exam.professeurId))}</div>
+        <div class="exam--item"><b>Professeur</b>${esc(nomUtilisateurLisible(exam.professeurUid || exam.professeurId))}</div>
         <div class="exam-meta-item"><b>Date / Période</b>${esc(exam.dateDebut ? formatDateTimeFr(exam.dateDebut) : "—")} → ${esc(exam.dateLimite ? formatDateTimeFr(exam.dateLimite) : "—")}</div>
         <div class="exam-meta-item"><b>Durée</b>${Number(exam.dureeMinutes || 30)} minutes</div>
         <div class="exam-meta-item"><b>Barème</b>${Number(exam.noteMax || qs.reduce((s, x) => s + (Number(x.points) || 1), 0) || 20)} pts</div>
@@ -914,7 +914,7 @@ function nomUtilisateurLisible(uid){
   return cacheNomsUtilisateurs[uid] || uid;
 }
 function nomClasseDocument(c){
-  if(!c) return "Classe non identifiée";
+  if(!c) return "Classe sans nom";
 
   const nom = String(
     c.nom ||
@@ -923,6 +923,7 @@ function nomClasseDocument(c){
     c.libelle ||
     c.name ||
     c.titre ||
+    c.classe ||
     ""
   ).trim();
 
@@ -934,15 +935,11 @@ function nomClasseDocument(c){
   if(niveau && section) return `${niveau} ${section}`;
   if(niveau) return niveau;
 
-  const classe = String(c.classe || "").trim();
-  if(classe) return classe;
-
   const code = String(c.code || "").trim();
   if(code) return code;
 
   return "Classe sans nom";
 }
-
 
 async function chargerNomsClasses(){
   if(!currentUser) return;
