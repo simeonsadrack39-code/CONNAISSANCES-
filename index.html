@@ -240,22 +240,11 @@ footer{text-align:center;padding:18px;color:var(--mut);font-size:12px;border-top
         </div>
         <div class="field" id="regNiveauField">
           <label for="regNiveau">Niveau d'études (Système haïtien) *</label>
-          <select id="regNiveau" required>
-            <option value="">Sélectionner un niveau</option>
-            <option value="1ère année fondamentale">1ère année fondamentale</option>
-            <option value="2ème année fondamentale">2ème année fondamentale</option>
-            <option value="3ème année fondamentale">3ème année fondamentale</option>
-            <option value="4ème année fondamentale">4ème année fondamentale</option>
-            <option value="5ème année fondamentale">5ème année fondamentale</option>
-            <option value="6ème année fondamentale">6ème année fondamentale</option>
-            <option value="7ème année fondamentale">7ème année fondamentale</option>
-            <option value="8ème année fondamentale">8ème année fondamentale</option>
-            <option value="9ème année fondamentale">9ème année fondamentale</option>
-            <option value="3ème secondaire">3ème secondaire</option>
-            <option value="2ème secondaire">2ème secondaire</option>
-            <option value="1ère secondaire">1ère secondaire</option>
-            <option value="Philo">Philo</option>
-          </select>
+          <option value="">Sélectionner un niveau</option>
+<option value="Primaire">Primaire</option>
+<option value="Fondamentales">Fondamentales</option>
+<option value="Secondaire">Secondaire</option>
+<option value="Professionnel">Professionnel</option>
         </div>
         <div class="field" id="regClasseField">
           <label for="regClasse">Classe *</label>
@@ -269,7 +258,7 @@ footer{text-align:center;padding:18px;color:var(--mut);font-size:12px;border-top
         </div>
       </div>
     </div>
-
+<label for="regClasse">Classe *</label>
     <button class="btn secondary block" id="registerBtn" type="button">Créer un compte</button>
     <button class="btn google" id="googleBtn" type="button">Continuer avec Google</button>
     <button class="btn secondary block" id="resetBtn" type="button">Mot de passe oublié ?</button>
@@ -1157,68 +1146,47 @@ $("resetBtn").addEventListener("click", async () => {
 
 let registrationVisible = false;
 let registrationBusy = false;
-
 async function chargerClassesInscription(){
   const selectClasse = $("regClasse");
   if(!selectClasse) return;
 
-  selectClasse.innerHTML = '<option value="">Chargement des classes et filières...</option>';
+  selectClasse.innerHTML = '<option value="">Chargement des classes...</option>';
   selectClasse.disabled = true;
 
   try{
-    const [classesSnap, filieresSnap] = await Promise.all([
-      getDocsCache(collection(db, "classes")),
-      getDocsCache(collection(db, "filieres"))
-    ]);
+    const snap = await getDocsCache(collection(db, "classes"));
 
-    const classes = classesSnap.docs
+    const classes = snap.docs
       .map(d => ({ id: d.id, ...d.data() }))
-      .filter(c => c.actif !== false && c.active !== false)
+      .filter(c => c.disponible === true)
       .sort((a,b) =>
-        String(a.nom || a.code || a.niveau || "")
-          .localeCompare(String(b.nom || b.code || b.niveau || ""), "fr")
+        nomClasseDocument(a).localeCompare(
+          nomClasseDocument(b), "fr"
+        )
       );
 
-    const filieres = filieresSnap.docs
-      .map(d => ({ id: d.id, ...d.data() }))
-      .filter(f => f.actif !== false && f.active !== false)
-      .sort((a,b) =>
-        String(a.nom || a.code || "")
-          .localeCompare(String(b.nom || b.code || ""), "fr")
-      );
+    if(!classes.length){
+      selectClasse.innerHTML =
+        '<option value="">Aucune classe disponible</option>';
+      return;
+    }
 
-    let options = '<option value="">Choisir une classe ou une filière</option>';
-
-    if(classes.length){
-      options += '<optgroup label="CLASSES">';
-      options += classes.map(c =>
-        `<option value="classe|${esc(c.id)}">${esc(nomClasseDocument(c))}</option>`
+    selectClasse.innerHTML =
+      '<option value="">Choisir votre classe</option>' +
+      classes.map(c =>
+        `<option value="${esc(c.id)}">${esc(nomClasseDocument(c))}</option>`
       ).join("");
-      options += '</optgroup>';
-    }
-
-    if(filieres.length){
-      options += '<optgroup label="FILIÈRES">';
-      options += filieres.map(f =>
-        `<option value="filiere|${esc(f.id)}">${esc(f.nom || f.code || "Filière sans nom")}</option>`
-      ).join("");
-      options += '</optgroup>';
-    }
-
-    if(!classes.length && !filieres.length){
-      options = '<option value="">Aucune classe ou filière disponible</option>';
-    }
-
-    selectClasse.innerHTML = options;
 
   }catch(e){
-    console.error("Erreur chargement classes/filières :", e);
-    selectClasse.innerHTML = '<option value="">Impossible de charger les classes et filières</option>';
-    authMessage("Impossible de charger les classes et filières. Vérifiez les règles Firestore.", "error");
+    console.error("Erreur chargement classes :", e);
+    selectClasse.innerHTML =
+      '<option value="">Impossible de charger les classes</option>';
+    authMessage("Impossible de charger les classes.", "error");
   }finally{
     selectClasse.disabled = false;
   }
 }
+
 function updateRegistrationFields(){
   const role = $("regRole").value;
   const professor = role === "professeur";
@@ -1271,6 +1239,8 @@ if(choixAcademique){
   if(!nom || !prenom || !telephone) return authMessage("Veuillez remplir le nom, le prénom et le téléphone.", "error");
   if(role === "professeur" && !specialite) return authMessage("Veuillez indiquer votre spécialité.", "error");
   if(role !== "professeur" && !niveau) return authMessage("Veuillez indiquer votre niveau.", "error");
+  if(role !== "professeur" && !classeId)
+  return authMessage("Veuillez choisir votre classe.", "error");
 if(role !== "professeur" && !choixAcademique) return authMessage("Veuillez choisir une classe ou une filière.", "error");
   registrationBusy = true;
   btn.disabled = true;
@@ -1351,7 +1321,7 @@ const modules = [
   { id: "professeurs", title: "Professeurs", collection: "professeurs", fields: [["nom","Nom"],["prenom","Prénom"],["email","Email"],["telephone","Téléphone"],["specialite","Spécialité"]] },
   { id: "departements", title: "Départements", collection: "departements", fields: [["nom","Nom"],["code","Code département"],["description","Description"]] },
   { id: "filieres", title: "Filières", collection: "filieres", fields: [["nom","Nom"],["description","Description"],["departementId","Code département"]] },
-  { id: "classes", title: "Classes", collection: "classes", fields: [["nom","Nom de la classe"],["niveau","Niveau"],["filiereId","Code filière"],["anneeAcademique","Année académique"]] },
+  { id: "classes", title: "Classes", collection: "classes", fields: [["nom","Nom de la classe"],["niveau","Niveau"],["filiereId","Code filière"],["anneeAcademique","Année académique"],["disponible","Disponible à l'inscription"]] },
   { id: "matieres", title: "Matières", collection: "matieres", fields: [["nom","Nom de la matière"],["code","Code"],["niveau","Niveau"],["coefficient","Coefficient"]] },
   { id: "annees", title: "Années académiques", collection: "annees_academiques", fields: [["nom","Année académique"],["dateDebut","Début"],["dateFin","Fin"],["statut","Statut"]] },
   { id: "cours", title: "Cours", collection: "cours", fields: [["titre","Titre du cours"],["classeId","Classe"],["matiereId","Matière"],["description","Description"]] },
@@ -2760,6 +2730,16 @@ async function recordForm(m, r){
             const long = ["description", "contenu", "commentaire", "message"].includes(k);
             const num = ["note100", "note20", "noteDevoir", "noteExamen", "noteContinue", "coefficient", "dureeMinutes", "noteMax"].includes(k);
             const type = ["dateLimite", "dateDebut"].includes(k) ? "datetime-local" : (num ? "number" : "text");
+            if(k === "disponible"){
+  const disponible = r?.disponible === true;
+  return `<div class="field">
+    <label>${esc(l)}</label>
+    <select name="disponible">
+      <option value="false" ${!disponible ? "selected" : ""}>Non</option>
+      <option value="true" ${disponible ? "selected" : ""}>Oui</option>
+    </select>
+  </div>`;
+}
             if(k === "niveau"){
               return `<div class="field"><label>${esc(l)}</label><select name="niveau"><option value="">-- Choisir un niveau --</option>${HAITI_LEVELS.map(lv => `<option value="${esc(lv)}" ${value === lv ? "selected" : ""}>${esc(lv)}</option>`).join("")}</select></div>`;
             }
@@ -2796,7 +2776,11 @@ async function recordForm(m, r){
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const data = {};
-    for(const [k, v] of fd.entries()) data[k] = String(v).trim();
+    for(const [k, v] of fd.entries()){
+  data[k] = k === "disponible"
+    ? String(v) === "true"
+    : String(v).trim();
+}
     if(["devoirs", "examens", "remises", "resultats", "affectations", "videos", "documents", "annonces", "cours", "notes_cours"].includes(m.id)){
       data.createdByUid = r?.createdByUid || currentUser.uid;
       data.professeurUid = r?.professeurUid || currentUser.uid;
