@@ -239,13 +239,15 @@ footer{text-align:center;padding:18px;color:var(--mut);font-size:12px;border-top
           <input id="regTelephone" type="tel" autocomplete="tel" required>
         </div>
         <div class="field" id="regNiveauField">
-          <label for="regNiveau">Niveau d'études (Système haïtien) *</label>
-          <option value="">Sélectionner un niveau</option>
-<option value="Primaire">Primaire</option>
-<option value="Fondamentales">Fondamentales</option>
-<option value="Secondaire">Secondaire</option>
-<option value="Professionnel">Professionnel</option>
-        </div>
+  <label for="regNiveau">Niveau d'études (Système haïtien) *</label>
+  <select id="regNiveau" required>
+    <option value="">Sélectionner un niveau</option>
+    <option value="Primaire">Primaire</option>
+    <option value="Fondamentales">Fondamentales</option>
+    <option value="Secondaire">Secondaire</option>
+    <option value="Professionnel">Professionnel</option>
+  </select>
+</div>
         <div class="field" id="regClasseField">
           <label for="regClasse">Classe *</label>
           <select id="regClasse" required>
@@ -258,7 +260,6 @@ footer{text-align:center;padding:18px;color:var(--mut);font-size:12px;border-top
         </div>
       </div>
     </div>
-<label for="regClasse">Classe *</label>
     <button class="btn secondary block" id="registerBtn" type="button">Créer un compte</button>
     <button class="btn google" id="googleBtn" type="button">Continuer avec Google</button>
     <button class="btn secondary block" id="resetBtn" type="button">Mot de passe oublié ?</button>
@@ -1221,6 +1222,8 @@ $("registerBtn").addEventListener("click", async () => {
   const telephone = $("regTelephone").value.trim();
   const niveau = $("regNiveau").value;
   const choixAcademique = $("regClasse").value.trim();
+const classeId = choixAcademique;
+const filiereId = "";
 let classeId = "";
 let filiereId = "";
 
@@ -1241,8 +1244,7 @@ if(choixAcademique){
   if(role !== "professeur" && !niveau) return authMessage("Veuillez indiquer votre niveau.", "error");
   if(role !== "professeur" && !classeId)
   return authMessage("Veuillez choisir votre classe.", "error");
-if(role !== "professeur" && !choixAcademique) return authMessage("Veuillez choisir une classe ou une filière.", "error");
-  registrationBusy = true;
+ registrationBusy = true;
   btn.disabled = true;
   try{
     authMessage("Création du compte en cours...");
