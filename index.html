@@ -1541,8 +1541,17 @@ async function updateNotificationCounts(skipPage = ""){
       ]);
       const seenDevoirs = getSeenSet("devoirs");
       notificationCounts = {
-        devoirs: devSnap.docs.filter(d => isPublishedItem(d.data()) && !seenDevoirs.has(d.id)).length,
-        examens: exSnap.docs.filter(d => isPublishedItem(d.data()) && !seenExamens.has(d.id)).length,
+        devoirs: devSnap.docs.filter(d =>
+  isPublishedItem(d.data()) &&
+  isWithinDateWindow(d.data()) &&
+  !seenDevoirs.has(d.id)
+).length,
+
+examens: exSnap.docs.filter(d =>
+  isPublishedItem(d.data()) &&
+  isWithinDateWindow(d.data()) &&
+  !seenExamens.has(d.id)
+).length,
         resultats: resSnap.docs.filter(d => !seenResultats.has(d.id)).length,
         bulletin: bullSnap.docs.filter(d => !seenBulletins.has(d.id)).length,
         documents: docSnap.docs.filter(d => !seenDocuments.has(d.id)).length,
@@ -2458,7 +2467,9 @@ async function renderModule(m){
           records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           if(["devoirs", "examens"].includes(m.id)) records = records.filter(item => isPublishedItem(item));
         }
-        if(["devoirs", "examens", "videos", "documents", "notes_cours"].includes(m.id)) records = records.filter(item => isWithinDateWindow(item));
+        if(["videos", "documents", "notes_cours", "devoirs", "examens"].includes(m.id)){
+  records = records.filter(item => isWithinDateWindow(item));
+}
       }else if(role === "professeur"){
         const [byUidSnap, byIdSnap] = await Promise.all([
           getDocsCache(query(collection(db, m.collection), where("professeurUid", "==", uid))),
@@ -2930,7 +2941,10 @@ async function renderExams(){
   if(!cl){ $("pageContent").innerHTML = '<div class="card"><h3>Examens</h3><div class="notice">Votre compte n\'a pas de classe assignée.</div></div>'; return; }
   const snap = await getDocsCache(query(collection(db, "examens"), where("classeId", "==", cl)));
   const now = Date.now();
-  const exams = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(isPublishedItem).filter(e => now <= (e.dateLimite ? parseDateMs(e.dateLimite, Infinity) : Infinity));
+  const exams = snap.docs
+  .map(d => ({ id: d.id, ...d.data() }))
+  .filter(isPublishedItem)
+  .filter(e => isWithinDateWindow(e));
   const attempts = (await getDocsCache(query(collection(db, "tentatives_examens"), where("etudiantId", "==", currentUser.uid)))).docs.map(d => ({ id: d.id, ...d.data() }));
   const examsToShow = exams.filter(e => !attempts.some(a => (a.examenId === e.id || a.examId === e.id) && a.statut === "termine"));
   $("pageContent").innerHTML = `
