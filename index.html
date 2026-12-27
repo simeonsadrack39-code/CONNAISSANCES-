@@ -713,7 +713,14 @@ function answersMatch(answer, expected){
          String(expected || "").trim().toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-function renderQuestionAnswerPairs(questionsList, answersValue, attachmentsList = [], includeCorrectAnswer = false){
+
+function renderQuestionAnswerPairs(
+  questionsList,
+  answersValue,
+  attachmentsList = [],
+  includeCorrectAnswer = false,
+  evaluationsQuestions = {}
+){
   const qs = Array.isArray(questionsList) ? questionsList : [];
   const parsedObj = parseAnswersObject(answersValue);
   let html = "";
@@ -723,56 +730,133 @@ function renderQuestionAnswerPairs(questionsList, answersValue, attachmentsList 
       const qNum = idx + 1;
       const qText = q?.question ?? q?.texte ?? q?.enonce ?? `Question ${qNum}`;
       const qPts = Number(q?.points) || 1;
-      const rawAns = parsedObj ? (parsedObj[String(idx)] ?? parsedObj[idx] ?? parsedObj[`q${idx}`] ?? parsedObj[String(qNum)]) : undefined;
+
+      const rawAns = parsedObj
+        ? (parsedObj[String(idx)] ?? parsedObj[idx] ?? parsedObj[`q${idx}`] ?? parsedObj[String(qNum)])
+        : undefined;
+
       const ansText = (rawAns === undefined || rawAns === null || String(rawAns).trim() === "")
         ? "Aucune réponse enregistrée."
         : (Array.isArray(rawAns) ? rawAns.join(", ") : String(rawAns));
 
-      const hasCorrect = includeCorrectAnswer && String(q?.correctAnswer || "").trim() !== "";
-      const isCorrect = hasCorrect && answersMatch(ansText, q.correctAnswer);
+      const isWritten = q.type === "ecrit";
 
-      const answerColor = isCorrect ? "#15803d" : (hasCorrect ? "#dc2626" : "#334155");
-      const answerIcon = hasCorrect ? (isCorrect ? "✓" : "✗") : "";
+      const evaluation = evaluationsQuestions?.[idx] ||
+                         evaluationsQuestions?.[String(idx)] || {};
 
-      let optionsHtml = "";
-      if((q.type === "qcm" || q.type === "vrai_faux") && Array.isArray(q.options)){
-        optionsHtml = `<div style="margin:6px 0;"><b>Choix :</b> ` + q.options.map((opt, i) => {
-          const optionText = typeof opt === "object" ? (opt.label ?? opt.text ?? opt.value ?? "") : opt;
-          const selected = answersMatch(optionText, ansText);
-          const correctOption = hasCorrect && answersMatch(optionText, q.correctAnswer);
-          const color = selected ? (isCorrect ? "#15803d" : "#dc2626") : (correctOption ? "#15803d" : "#cbd5e1");
-          return `<span style="display:inline-block;padding:3px 8px;margin:2px;border:1px solid ${color};border-radius:6px;background:${correctOption ? "#dcfce7" : (selected ? "#fee2e2" : "#fff")};font-size:12px;">${String.fromCharCode(65+i)}. ${esc(optionText)}${selected ? (isCorrect ? " ✓" : " ✗") : (correctOption ? " ✓" : "")}</span>`;
-        }).join("") + `</div>`;
-      }
+      const hasEvaluation = includeCorrectAnswer &&
+        isWritten &&
+        (evaluation.correct === true || evaluation.correct === false);
 
-      const correctBlock = hasCorrect && !isCorrect
-        ? `<div style="margin-top:6px;color:#15803d;"><strong>✓ Bonne réponse :</strong> ${esc(q.correctAnswer)}</div>`
+      const hasCorrect = includeCorrectAnswer &&
+        !isWritten &&
+        String(q?.correctAnswer || "").trim() !== "";
+
+      const isCorrect = hasEvaluation
+        ? evaluation.correct === true
+        : (hasCorrect && answersMatch(ansText, q.correctAnswer));
+
+      const answerColor = hasEvaluation || hasCorrect
+        ? (isCorrect ? "#15803d" : "#dc2626")
+        : "#334155";
+
+      const answerIcon = hasEvaluation || hasCorrect
+        ? (isCorrect ? "✓" : "✗")
         : "";
 
+      let optionsHtml = "";
+
+      if((q.type === "qcm" || q.type === "vrai_faux") && Array.isArray(q.options)){
+        optionsHtml = `<div style="margin:6px 0;"><b>Choix :</b> ` +
+          q.options.map((opt, i) => {
+            const optionText = typeof opt === "object"
+              ? (opt.label ?? opt.text ?? opt.value ?? "")
+              : opt;
+
+            const selected = answersMatch(optionText, ansText);
+            const correctOption = hasCorrect && answersMatch(optionText, q.correctAnswer);
+
+            const color = selected
+              ? (isCorrect ? "#15803d" : "#dc2626")
+              : (correctOption ? "#15803d" : "#cbd5e1");
+
+            return `<span style="display:inline-block;padding:3px 8px;margin:2px;border:1px solid ${color};border-radius:6px;background:${correctOption ? "#dcfce7" : (selected ? "#fee2e2" : "#fff")};font-size:12px;">${String.fromCharCode(65+i)}. ${esc(optionText)}${selected ? (isCorrect ? " ✓" : " ✗") : (correctOption ? " ✓" : "")}</span>`;
+          }).join("") +
+          `</div>`;
+      }
+
+      let correctBlock = "";
+
+      if(hasEvaluation && String(evaluation.bonneReponse || "").trim() !== ""){
+        correctBlock = `
+          <div style="margin-top:8px;padding:8px;border-left:3px solid #15803d;background:#f0fdf4;color:#15803d;">
+            <strong>✓ Bon repons pwofesè a :</strong>
+            ${esc(evaluation.bonneReponse)}
+          </div>
+        `;
+      }else if(hasCorrect && !isCorrect){
+        correctBlock = `
+          <div style="margin-top:6px;color:#15803d;">
+            <strong>✓ Bonne réponse :</strong> ${esc(q.correctAnswer)}
+          </div>
+        `;
+      }
+
       return `<div class="qa-pair">
-        <div class="qa-q">Question ${qNum} (${qPts} pt${qPts > 1 ? "s" : ""}) : ${esc(qText)}</div>
-        ${optionsHtml}
-        <div class="qa-a" style="color:${answerColor};">
-          <strong>${answerIcon} Réponse de l'élève :</strong> ${esc(ansText)}
+        <div class="qa-q">
+          Question ${qNum} (${qPts} pt${qPts > 1 ? "s" : ""}) : ${esc(qText)}
         </div>
+
+        ${optionsHtml}
+
+        <div class="qa-a" style="color:${answerColor};">
+          <strong>${answerIcon} Réponse de l'élève :</strong>
+          ${esc(ansText)}
+          ${hasEvaluation ? `<strong style="margin-left:8px;">${isCorrect ? "✓ Vèt — Bon" : "✗ Wouj — Pa bon"}</strong>` : ""}
+        </div>
+
         ${correctBlock}
       </div>`;
     }).join("");
+
   }else if(parsedObj){
     const keys = Object.keys(parsedObj).sort((a,b) => Number(a) - Number(b));
+
     html += keys.map((k, idx) => {
       const val = parsedObj[k];
-      const ansText = (val === undefined || val === null || String(val).trim() === "") ? "Aucune réponse enregistrée." : (Array.isArray(val) ? val.join(", ") : String(val));
-      return `<div class="qa-pair"><div class="qa-q">Réponse ${idx + 1}</div><div class="qa-a"><strong>Réponse de l'élève :</strong> ${esc(ansText)}</div></div>`;
+
+      const ansText = (val === undefined || val === null || String(val).trim() === "")
+        ? "Aucune réponse enregistrée."
+        : (Array.isArray(val) ? val.join(", ") : String(val));
+
+      return `<div class="qa-pair">
+        <div class="qa-q">Réponse ${idx + 1}</div>
+        <div class="qa-a">
+          <strong>Réponse de l'élève :</strong> ${esc(ansText)}
+        </div>
+      </div>`;
     }).join("");
+
   }else{
-    html += `<div class="qa-pair"><div class="qa-a"><strong>Réponse de l'élève :</strong> ${formatAnswersHtml(answersValue)}</div></div>`;
+    html += `<div class="qa-pair">
+      <div class="qa-a">
+        <strong>Réponse de l'élève :</strong>
+        ${formatAnswersHtml(answersValue)}
+      </div>
+    </div>`;
   }
 
   const validAttachments = (Array.isArray(attachmentsList) ? attachmentsList : []).filter(Boolean);
+
   if(validAttachments.length > 0){
-    html += `<div style="margin-top:8px;"><b>Pièces jointes :</b> ${validAttachments.map(link => `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(link)}</a>`).join(" · ")}</div>`;
+    html += `<div style="margin-top:8px;">
+      <b>Pièces jointes :</b>
+      ${validAttachments.map(link =>
+        `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(link)}</a>`
+      ).join(" · ")}
+    </div>`;
   }
+
   return html;
 }
 
