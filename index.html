@@ -812,7 +812,7 @@ function renderQuestionAnswerPairs(
         <div class="qa-a" style="color:${answerColor};">
           <strong>${answerIcon} Réponse de l'élève :</strong>
           ${esc(ansText)}
-          ${hasEvaluation ? `<strong style="margin-left:8px;">${isCorrect ? "✓ Vèt — Bon" : "✗ Wouj — Pa bon"}</strong>` : ""}
+          ${hasEvaluation ? `<strong style="margin-left:8px;">${isCorrect ? "✓ Bon" : "✗ Pa bon"}</strong>` : ""}
         </div>
 
         ${correctBlock}
@@ -2639,12 +2639,12 @@ function renderOpenQuestionCorrection(q, i, given, saved = {}){
       <div style="margin:8px 0;">
         <label style="display:inline-flex;align-items:center;gap:6px;margin-right:18px;">
           <input type="radio" name="evaluation_ouverte_${i}" value="bon" ${status === "bon" ? "checked" : ""}>
-          <span style="color:#15803d;font-weight:bold;">✓ Vèt — Bon</span>
+          <span style="color:#15803d;font-weight:bold;">✓ Bon</span>
         </label>
 
         <label style="display:inline-flex;align-items:center;gap:6px;">
           <input type="radio" name="evaluation_ouverte_${i}" value="mauvais" ${status === "mauvais" ? "checked" : ""}>
-          <span style="color:#dc2626;font-weight:bold;">✗ Wouj — Pa bon</span>
+          <span style="color:#dc2626;font-weight:bold;">✗ Pa bon</span>
         </label>
       </div>
 
