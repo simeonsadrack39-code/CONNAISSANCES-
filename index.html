@@ -1389,7 +1389,142 @@ $("backNavBtn").addEventListener("click", async () => {
     toast("Vous êtes déjà sur l'accueil.");
   }
 });
+// =====================================================
+// CATALOGUE DES MATIÈRES — CONNAISSANCES PLUS
+// 9ème AF + NS4 (TOUTES LES SÉRIES)
+// =====================================================
 
+const MATIERES_MENFP = [
+
+  // =========================
+  // 9ÈME ANNÉE FONDAMENTALE
+  // =========================
+  { nom: "Créole", code: "9AF-CRE", niveau: "9ème AF", serie: "Commun", coefficient: 1 },
+  { nom: "Français", code: "9AF-FRA", niveau: "9ème AF", serie: "Commun", coefficient: 1 },
+  { nom: "Anglais", code: "9AF-ANG", niveau: "9ème AF", serie: "Commun", coefficient: 1 },
+  { nom: "Espagnol", code: "9AF-ESP", niveau: "9ème AF", serie: "Commun", coefficient: 1 },
+  { nom: "Mathématiques", code: "9AF-MATH", niveau: "9ème AF", serie: "Commun", coefficient: 1 },
+  { nom: "Physique", code: "9AF-PHY", niveau: "9ème AF", serie: "Commun", coefficient: 1 },
+  { nom: "Sciences de la vie et de la terre (SVT)", code: "9AF-SVT", niveau: "9ème AF", serie: "Commun", coefficient: 1 },
+  { nom: "Histoire", code: "9AF-HIST", niveau: "9ème AF", serie: "Commun", coefficient: 1 },
+  { nom: "Géographie", code: "9AF-GEO", niveau: "9ème AF", serie: "Commun", coefficient: 1 },
+  { nom: "Éducation à la citoyenneté", code: "9AF-EC", niveau: "9ème AF", serie: "Commun", coefficient: 1 },
+  { nom: "Éducation esthétique et artistique", code: "9AF-EEA", niveau: "9ème AF", serie: "Commun", coefficient: 1 },
+  { nom: "Éducation physique et sportive (EPS)", code: "9AF-EPS", niveau: "9ème AF", serie: "Commun", coefficient: 1 },
+  { nom: "Initiation à la technologie et aux activités productives (ITAP)", code: "9AF-ITAP", niveau: "9ème AF", serie: "Commun", coefficient: 1 },
+
+  // =========================
+  // NS4 — SÉRIE SMP
+  // =========================
+  { nom: "Français / Philosophie", code: "NS4-SMP-FP", niveau: "NS4", serie: "SMP", coefficient: 1 },
+  { nom: "Créole", code: "NS4-SMP-CRE", niveau: "NS4", serie: "SMP", coefficient: 1 },
+  { nom: "Anglais", code: "NS4-SMP-ANG", niveau: "NS4", serie: "SMP", coefficient: 1 },
+  { nom: "Histoire / Géographie", code: "NS4-SMP-HG", niveau: "NS4", serie: "SMP", coefficient: 1 },
+  { nom: "Éducation à la citoyenneté", code: "NS4-SMP-EC", niveau: "NS4", serie: "SMP", coefficient: 1 },
+  { nom: "Mathématiques", code: "NS4-SMP-MATH", niveau: "NS4", serie: "SMP", coefficient: 1 },
+  { nom: "Physique", code: "NS4-SMP-PHY", niveau: "NS4", serie: "SMP", coefficient: 1 },
+  { nom: "Chimie", code: "NS4-SMP-CHI", niveau: "NS4", serie: "SMP", coefficient: 1 },
+  { nom: "Physiologie / Biologie / Géologie", code: "NS4-SMP-PBG", niveau: "NS4", serie: "SMP", coefficient: 1 },
+  { nom: "Informatique", code: "NS4-SMP-INF", niveau: "NS4", serie: "SMP", coefficient: 1 },
+  { nom: "Éducation physique et sportive", code: "NS4-SMP-EPS", niveau: "NS4", serie: "SMP", coefficient: 1 },
+
+  // =========================
+  // NS4 — SÉRIE SVT
+  // =========================
+  { nom: "Français / Philosophie", code: "NS4-SVT-FP", niveau: "NS4", serie: "SVT", coefficient: 1 },
+  { nom: "Créole", code: "NS4-SVT-CRE", niveau: "NS4", serie: "SVT", coefficient: 1 },
+  { nom: "Anglais", code: "NS4-SVT-ANG", niveau: "NS4", serie: "SVT", coefficient: 1 },
+  { nom: "Histoire / Géographie", code: "NS4-SVT-HG", niveau: "NS4", serie: "SVT", coefficient: 1 },
+  { nom: "Éducation à la citoyenneté", code: "NS4-SVT-EC", niveau: "NS4", serie: "SVT", coefficient: 1 },
+  { nom: "Mathématiques", code: "NS4-SVT-MATH", niveau: "NS4", serie: "SVT", coefficient: 1 },
+  { nom: "Physique", code: "NS4-SVT-PHY", niveau: "NS4", serie: "SVT", coefficient: 1 },
+  { nom: "Chimie", code: "NS4-SVT-CHI", niveau: "NS4", serie: "SVT", coefficient: 1 },
+  { nom: "Physiologie / Biologie / Géologie", code: "NS4-SVT-PBG", niveau: "NS4", serie: "SVT", coefficient: 1 },
+  { nom: "Informatique", code: "NS4-SVT-INF", niveau: "NS4", serie: "SVT", coefficient: 1 },
+  { nom: "Éducation physique et sportive", code: "NS4-SVT-EPS", niveau: "NS4", serie: "SVT", coefficient: 1 },
+
+  // =========================
+  // NS4 — SÉRIE SES
+  // =========================
+  { nom: "Français / Philosophie", code: "NS4-SES-FP", niveau: "NS4", serie: "SES", coefficient: 1 },
+  { nom: "Créole", code: "NS4-SES-CRE", niveau: "NS4", serie: "SES", coefficient: 1 },
+  { nom: "Anglais", code: "NS4-SES-ANG", niveau: "NS4", serie: "SES", coefficient: 1 },
+  { nom: "Histoire / Géographie", code: "NS4-SES-HG", niveau: "NS4", serie: "SES", coefficient: 1 },
+  { nom: "Éducation à la citoyenneté", code: "NS4-SES-EC", niveau: "NS4", serie: "SES", coefficient: 1 },
+  { nom: "Sciences économiques et sociales", code: "NS4-SES-SE", niveau: "NS4", serie: "SES", coefficient: 1 },
+  { nom: "Mathématiques", code: "NS4-SES-MATH", niveau: "NS4", serie: "SES", coefficient: 1 },
+  { nom: "Physique", code: "NS4-SES-PHY", niveau: "NS4", serie: "SES", coefficient: 1 },
+  { nom: "Informatique", code: "NS4-SES-INF", niveau: "NS4", serie: "SES", coefficient: 1 },
+  { nom: "Éducation physique et sportive", code: "NS4-SES-EPS", niveau: "NS4", serie: "SES", coefficient: 1 },
+
+  // =========================
+  // NS4 — SÉRIE LLA
+  // =========================
+  { nom: "Français / Philosophie", code: "NS4-LLA-FP", niveau: "NS4", serie: "LLA", coefficient: 1 },
+  { nom: "Créole", code: "NS4-LLA-CRE", niveau: "NS4", serie: "LLA", coefficient: 1 },
+  { nom: "Anglais", code: "NS4-LLA-ANG", niveau: "NS4", serie: "LLA", coefficient: 1 },
+  { nom: "Espagnol", code: "NS4-LLA-ESP", niveau: "NS4", serie: "LLA", coefficient: 1 },
+  { nom: "Histoire / Géographie", code: "NS4-LLA-HG", niveau: "NS4", serie: "LLA", coefficient: 1 },
+  { nom: "Éducation à la citoyenneté", code: "NS4-LLA-EC", niveau: "NS4", serie: "LLA", coefficient: 1 },
+  { nom: "Sciences économiques et sociales", code: "NS4-LLA-SE", niveau: "NS4", serie: "LLA", coefficient: 1 },
+  { nom: "Mathématiques", code: "NS4-LLA-MATH", niveau: "NS4", serie: "LLA", coefficient: 1 },
+  { nom: "Physique", code: "NS4-LLA-PHY", niveau: "NS4", serie: "LLA", coefficient: 1 },
+  { nom: "Informatique", code: "NS4-LLA-INF", niveau: "NS4", serie: "LLA", coefficient: 1 },
+  { nom: "Éducation physique et sportive", code: "NS4-LLA-EPS", niveau: "NS4", serie: "LLA", coefficient: 1 },
+  { nom: "Arts", code: "NS4-LLA-ART", niveau: "NS4", serie: "LLA", coefficient: 1 }
+
+];
+
+// Fin du catalogue des matières
+  // =====================================================
+// ENREGISTRER LES MATIÈRES MENFP DANS FIRESTORE
+// =====================================================
+
+async function ajouterMatieresMENFP(){
+
+  if(!isAdmin()){
+    toast("Accès réservé à l'administrateur.", true);
+    return;
+  }
+
+  if(!Array.isArray(MATIERES_MENFP) || MATIERES_MENFP.length === 0){
+    toast("Aucune matière à enregistrer.", true);
+    return;
+  }
+
+  const confirmation = confirm(
+    "Voulez-vous ajouter les matières de 9ème AF et NS4 dans Firestore ?"
+  );
+
+  if(!confirmation) return;
+
+  let total = 0;
+
+  try{
+    for(const matiere of MATIERES_MENFP){
+
+      const id = matiere.code;
+
+      await setDocSafe(
+        doc(db, "matieres", id),
+        {
+          ...matiere,
+          createdByUid: currentUser.uid,
+          updatedAt: stamp()
+        },
+        { merge: true }
+      );
+
+      total++;
+    }
+
+    toast(total + " matières enregistrées avec succès.");
+
+  }catch(error){
+    console.error("Erreur matières MENFP :", error);
+    toast("Erreur après " + total + " matières : " + friendly(error), true);
+  }
+}
 const modules = [
   { id: "etudiants", title: "Étudiants", collection: "etudiants", fields: [["nom","Nom"],["prenom","Prénom"],["email","Email"],["telephone","Téléphone"],["classeId","Classe"]] },
   { id: "eleves", title: "Élèves", collection: "eleves", fields: [["nom","Nom"],["prenom","Prénom"],["email","Email"],["telephone","Téléphone"],["classeId","Classe"]] },
@@ -1397,7 +1532,7 @@ const modules = [
   { id: "departements", title: "Départements", collection: "departements", fields: [["nom","Nom"],["code","Code département"],["description","Description"]] },
   { id: "filieres", title: "Filières", collection: "filieres", fields: [["nom","Nom"],["description","Description"],["departementId","Code département"]] },
   { id: "classes", title: "Classes", collection: "classes", fields: [["nom","Nom de la classe"],["niveau","Niveau"],["filiereId","Code filière"],["anneeAcademique","Année académique"],["disponible","Disponible à l'inscription"]] },
-  { id: "matieres", title: "Matières", collection: "matieres", fields: [["nom","Nom de la matière"],["code","Code"],["niveau","Niveau"],["coefficient","Coefficient"]] },
+  { id: "matieres", title: "Matières", collection: "matieres", fields: [["nom","Nom de la matière"],["code","Code"],["niveau","Niveau"],["serie","Série NS4 (SMP, SVT, SES, LLA ou Commun)"],["coefficient","Coefficient"]] },
   { id: "annees", title: "Années académiques", collection: "annees_academiques", fields: [["nom","Année académique"],["dateDebut","Début"],["dateFin","Fin"],["statut","Statut"]] },
   { id: "cours", title: "Cours", collection: "cours", fields: [["titre","Titre du cours"],["classeId","Classe"],["matiereId","Matière"],["description","Description"]] },
   { id: "inscriptions", title: "Inscriptions", collection: "inscriptions", fields: [["etudiantId","Compte élève"],["classeId","Classe"],["anneeAcademique","Année académique"],["statut","Statut"]] },
@@ -3030,6 +3165,7 @@ async function renderModule(m){
       <div class="page-head">
         <div><h3>${esc(m.title)}</h3><p class="muted">${records.length} élément(s) disponible(s)</p></div>
         ${canAdd ? `<button id="addRecord" class="btn primary" type="button">＋ ${isBiblio ? "Ajouter un document" : "Ajouter"}</button>` : ""}
+${isAdmin() && m.id === "matieres" ? `<button id="btnAjouterMatieresMENFP" class="btn secondary" type="button">Ajouter les matières MENFP (9e AF + NS4)</button>` : ""}
       </div>
       ${isBiblio ? `
         <div class="form-grid" style="margin-bottom:14px;">
@@ -3093,6 +3229,21 @@ async function renderModule(m){
   }
 
   if($("addRecord")) $("addRecord").onclick = () => recordForm(m, null);
+  const btnMatieresMENFP = $("btnAjouterMatieresMENFP");
+
+if(btnMatieresMENFP){
+  btnMatieresMENFP.onclick = async () => {
+    btnMatieresMENFP.disabled = true;
+    btnMatieresMENFP.textContent = "Enregistrement en cours...";
+
+    try{
+      await ajouterMatieresMENFP();
+    }finally{
+      btnMatieresMENFP.disabled = false;
+      btnMatieresMENFP.textContent = "Ajouter les matières MENFP (9e AF + NS4)";
+    }
+  };
+}
   $("pageContent").querySelectorAll("[data-submit-homework]").forEach(b => { b.onclick = () => { const dev = records.find(r => r.id === b.dataset.submitHomework); if(dev) ouvrirSoumissionDevoir(dev); }; });
   $("pageContent").querySelectorAll("[data-edit]").forEach(b => { b.onclick = () => { const rec = records.find(r => r.id === b.dataset.edit); if(rec) recordForm(m, rec); }; });
   $("pageContent").querySelectorAll("[data-del]").forEach(b => {
@@ -3285,6 +3436,16 @@ async function recordForm(m, r){
             if(k === "cible"){
               return `<div class="field"><label>${esc(l)}</label><select name="cible"><option value="tous" ${value === "tous" ? "selected" : ""}>Tous les utilisateurs</option><option value="professeurs" ${value === "professeurs" ? "selected" : ""}>Professeurs uniquement</option><option value="eleves" ${value === "eleves" ? "selected" : ""}>Élèves et étudiants uniquement</option></select></div>`;
             }
+            if(k === "serie"){
+  const series = ["Commun", "SMP", "SVT", "SES", "LLA"];
+  return `<div class="field">
+    <label>${esc(l)}</label>
+    <select name="serie">
+      <option value="">-- Choisir une série --</option>
+      ${series.map(s => `<option value="${esc(s)}" ${value === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
+    </select>
+  </div>`;
+}
             return `<div class="field ${long ? "full" : ""}"><label>${esc(l)}</label>${long ? `<textarea name="${esc(k)}">${esc(value)}</textarea>` : `<input name="${esc(k)}" type="${type}" value="${esc(type === "datetime-local" && value ? String(value).slice(0, 16) : value)}" ${num ? 'min="0" step="any"' : ""} ${isExam && k === "titre" ? "required" : ""}>`}</div>`;
           }).join("")}
         </div>
