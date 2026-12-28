@@ -2003,7 +2003,7 @@ async function renderDashboard(){
 
     html += `<div class="dashboard-grid">`
       + dash("👥", "Utilisateurs", "Approuver les comptes, attribuer les rôles et classes.", "utilisateurs")
-      + dash("✉️", "Messages", "Communiquer avec les professeurs et les élèves.", "messages", notificationCounts.messages || 0)
+      + dash("✉️","Message et exercice", "Communiquer avec les professeurs et les élèves.", "messages", notificationCounts.messages || 0)
       + dash("🤖", "Assistant IA", "Assistance pédagogique (proxy serveur sécurisé).", "assistant_ia")
       + dash("📚", "Bibliothèque numérique", "Ajouter, modifier et organiser les documents.", "documents")
       + dash("🎓", "Carnet / Bulletin", "Gérer, calculer et publier les bulletins PDF.", "bulletin")
@@ -2036,7 +2036,7 @@ async function renderDashboard(){
     </div>`;
 
     html += `<div class="dashboard-grid">`
-      + dash("✉️", "Messages", "Écrire à l'administrateur et aux élèves de vos classes.", "messages", notificationCounts.messages || 0)
+      + dash("✉️","Message et exercice" , "Écrire à l'administrateur et aux élèves de vos classes.", "messages", notificationCounts.messages || 0)
       + dash("📚", "Bibliothèque numérique", "Consulter et télécharger les documents autorisés.", "documents")
       + dash("📢", "Annonces", "Consulter les annonces destinées aux professeurs.", "annonces", notificationCounts.annonces || 0)
       + dash("📑", "Devoirs", "Créer et gérer vos devoirs.", "devoirs")
@@ -2070,7 +2070,7 @@ async function renderDashboard(){
     </div>`;
 
     html += `<div class="dashboard-grid">`
-      + dash("✉️", "Messages", "Contacter l'administration et les professeurs de votre classe.", "messages", notificationCounts.messages || 0)
+      + dash("✉️", "Message et exercice" , "Contacter l'administration et les professeurs de votre classe.", "messages", notificationCounts.messages || 0)
       + dash("📚", "Bibliothèque numérique", "Consulter et télécharger les documents de votre classe.", "documents", notificationCounts.documents || 0)
       + dash("📢", "Annonces", "Consulter les annonces officielles.", "annonces", notificationCounts.annonces || 0)
       + dash("📑", "Mes devoirs", "Consulter et remettre vos devoirs.", "devoirs", notificationCounts.devoirs || 0)
