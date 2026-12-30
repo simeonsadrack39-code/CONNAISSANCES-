@@ -306,7 +306,12 @@ footer{text-align:center;padding:18px;color:var(--mut);font-size:12px;border-top
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc as firebaseGetDoc, setDoc as firebaseSetDoc, updateDoc as firebaseUpdateDoc, deleteDoc as firebaseDeleteDoc, collection, getDocs as firebaseGetDocs, getCountFromServer, addDoc as firebaseAddDoc, serverTimestamp, query, where, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
+import {
+  getStorage,
+  ref as storageRef,
+  uploadBytes,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 const firebaseConfig = {
   apiKey: "AIzaSyAaF4sq1z27ZscLfMHo5GufkPxnu0-rbnA",
   authDomain: "konesans-plus.firebaseapp.com",
@@ -336,7 +341,7 @@ const HAITI_LEVELS = [
   "secondaire 4"
 ];
 
-const fb = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const fb = getApps().length ? getApp() : initializeApp(firebaseConfig); const storage = getStorage(fb);
 const auth = getAuth(fb);
 const db = getFirestore(fb);
 const googleProvider = new GoogleAuthProvider();
@@ -3856,21 +3861,194 @@ async function renderNotesCours(){
 
 async function noteForm(n){
   const area = $("noteFormArea");
-  const [clsSnap, matSnap] = await Promise.all([getDocsCache(collection(db, "classes")), getDocsCache(collection(db, "matieres"))]);
-  const allClasses = clsSnap.docs.map(d => ({ id: d.id, ...d.data() })), matieres = matSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-  const allowedClassIds = isAdmin() ? allClasses.map(c => c.id) : await getProfessorClassIds();
+
+  const [clsSnap, matSnap] = await Promise.all([
+    getDocsCache(collection(db, "classes")),
+    getDocsCache(collection(db, "matieres"))
+  ]);
+
+  const allClasses = clsSnap.docs.map(d => ({id:d.id,...d.data()}));
+  const matieres = matSnap.docs.map(d => ({id:d.id,...d.data()}));
+
+  const allowedClassIds = isAdmin()
+    ? allClasses.map(c => c.id)
+    : await getProfessorClassIds();
+
   const classes = allClasses.filter(c => allowedClassIds.includes(c.id));
-  area.innerHTML = `<div class="card"><h3>${n ? "Modifier" : "Nouvelle"} note de cours</h3><form id="noteForm"><div class="field"><label>Titre *</label><input name="titre" required value="${esc(n?.titre || "")}"></div><div class="form-grid"><div class="field"><label>Classe *</label><select name="classeId" required><option value="">-- Choisir une classe --</option>${classes.map(c => `<option value="${esc(c.id)}" ${n?.classeId === c.id ? "selected" : ""}>${esc(nomClasseDocument(c))}</option>`).join("")}</select></div><div class="field"><label>Matière</label><select name="matiereId"><option value="">-- Choisir --</option>${matieres.map(m => `<option value="${esc(m.id)}" ${n?.matiereId === m.id ? "selected" : ""}>${esc(m.nom || m.id)}</option>`).join("")}</select></div></div><div class="field"><label>Texte du cours</label><textarea name="contenu">${esc(n?.contenu || "")}</textarea></div><div class="form-grid"><div class="field"><label>Lien audio Drive</label><input name="audioDriveUrl" type="url" value="${esc(n?.audioDriveUrl || "")}"></div><div class="field"><label>Lien YouTube</label><input name="youtubeUrl" type="url" value="${esc(n?.youtubeUrl || "")}"></div><div class="field"><label>Date début</label><input type="datetime-local" name="dateDebut" value="${esc(n?.dateDebut ? String(n.dateDebut).slice(0,16) : "")}"></div><div class="field"><label>Date limite</label><input type="datetime-local" name="dateLimite" value="${esc(n?.dateLimite ? String(n.dateLimite).slice(0,16) : "")}"></div></div><div class="field"><label>Liens photos Drive (1 par ligne)</label><textarea name="photosLiens">${esc(Array.isArray(n?.photosLiens) ? n.photosLiens.join("\n") : (n?.photosLiens || ""))}</textarea></div><div class="actions"><button class="btn primary" type="submit">Enregistrer</button><button class="btn secondary" id="cancelNote" type="button">Annuler</button></div></form></div>`;
-  $("cancelNote").onclick = () => { area.innerHTML = ""; };
+
+  area.innerHTML = `<div class="card">
+    <h3>${n ? "Modifier" : "Nouvelle"} note de cours</h3>
+
+    <form id="noteForm">
+      <div class="field">
+        <label>Titre *</label>
+        <input name="titre" required value="${esc(n?.titre || "")}">
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Classe *</label>
+          <select name="classeId" required>
+            <option value="">-- Choisir une classe --</option>
+            ${classes.map(c => `
+              <option value="${esc(c.id)}"
+                ${n?.classeId === c.id ? "selected" : ""}>
+                ${esc(nomClasseDocument(c))}
+              </option>
+            `).join("")}
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Matière</label>
+          <select name="matiereId">
+            <option value="">-- Choisir --</option>
+            ${matieres.map(m => `
+              <option value="${esc(m.id)}"
+                ${n?.matiereId === m.id ? "selected" : ""}>
+                ${esc(m.nom || m.id)}
+              </option>
+            `).join("")}
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Texte du cours</label>
+        <textarea name="contenu">${esc(n?.contenu || "")}</textarea>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Lien audio Drive</label>
+          <input name="audioDriveUrl" type="url"
+            value="${esc(n?.audioDriveUrl || "")}">
+        </div>
+
+        <div class="field">
+          <label>Lien YouTube</label>
+          <input name="youtubeUrl" type="url"
+            value="${esc(n?.youtubeUrl || "")}">
+        </div>
+
+        <div class="field">
+          <label>Date début</label>
+          <input type="datetime-local" name="dateDebut"
+            value="${esc(n?.dateDebut ? String(n.dateDebut).slice(0,16) : "")}">
+        </div>
+
+        <div class="field">
+          <label>Date limite</label>
+          <input type="datetime-local" name="dateLimite"
+            value="${esc(n?.dateLimite ? String(n.dateLimite).slice(0,16) : "")}">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Liens des photos Google Drive (1 par ligne)</label>
+        <textarea name="photosLiens">${esc(
+          Array.isArray(n?.photosLiens)
+            ? n.photosLiens.join("\n")
+            : (n?.photosLiens || "")
+        )}</textarea>
+      </div>
+
+      <div class="field">
+        <label>Photos sélectionnées dans la galerie</label>
+        <input
+          type="file"
+          name="photosFichiers"
+          accept="image/*"
+          multiple
+        >
+        <small>
+          Sélection multiple disponible. Pour enregistrer les photos
+          sur Drive, la connexion Google Drive doit être configurée.
+        </small>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" type="submit">Enregistrer</button>
+        <button class="btn secondary" id="cancelNote" type="button">
+          Annuler
+        </button>
+      </div>
+    </form>
+  </div>`;
+
+  $("cancelNote").onclick = () => {
+    area.innerHTML = "";
+  };
+
   $("noteForm").onsubmit = async e => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+
     const selectedClasseId = String(fd.get("classeId") || "").trim();
-    if(!allowedClassIds.includes(selectedClasseId)) return toast("Vous ne pouvez pas publier dans cette classe.", true);
-    const data = { titre: String(fd.get("titre") || "").trim(), classeId: selectedClasseId, matiereId: String(fd.get("matiereId") || "").trim(), contenu: String(fd.get("contenu") || "").trim(), audioDriveUrl: String(fd.get("audioDriveUrl") || "").trim(), youtubeUrl: String(fd.get("youtubeUrl") || "").trim(), dateDebut: String(fd.get("dateDebut") || "").trim(), dateLimite: String(fd.get("dateLimite") || "").trim(), photosLiens: String(fd.get("photosLiens") || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean), professeurUid: n?.professeurUid || currentUser.uid, professeurId: n?.professeurId || currentUser.uid, publie: true, statut: "publie", updatedAt: stamp() };
-    if(n) await updateDocSafe(doc(db, "notes_cours", n.id), data); else { data.createdAt = stamp(); await addDocSafe(collection(db, "notes_cours"), data); }
-    toast("Note enregistrée.");
-    await renderNotesCours();
+
+    if(!allowedClassIds.includes(selectedClasseId)){
+      return toast("Vous ne pouvez pas publier dans cette classe.", true);
+    }
+
+    const bouton = form.querySelector('button[type="submit"]');
+    bouton.disabled = true;
+
+    try {
+      const fichiers = Array.from(fd.getAll("photosFichiers"))
+        .filter(f =>
+          f instanceof File &&
+          f.size > 0 &&
+          f.type.startsWith("image/")
+        );
+
+      if(fichiers.length){
+        toast(
+          "Les photos sont sélectionnées, mais leur envoi sur Google Drive nécessite la connexion Drive."
+        );
+      }
+
+      const liensSaisis = String(fd.get("photosLiens") || "")
+        .split(/\r?\n/)
+        .map(x => x.trim())
+        .filter(Boolean);
+
+      const data = {
+        titre: String(fd.get("titre") || "").trim(),
+        classeId: selectedClasseId,
+        matiereId: String(fd.get("matiereId") || "").trim(),
+        contenu: String(fd.get("contenu") || "").trim(),
+        audioDriveUrl: String(fd.get("audioDriveUrl") || "").trim(),
+        youtubeUrl: String(fd.get("youtubeUrl") || "").trim(),
+        dateDebut: String(fd.get("dateDebut") || "").trim(),
+        dateLimite: String(fd.get("dateLimite") || "").trim(),
+
+        photosLiens: [...new Set(liensSaisis)],
+
+        professeurUid: n?.professeurUid || currentUser.uid,
+        professeurId: n?.professeurId || currentUser.uid,
+        publie: true,
+        statut: "publie",
+        updatedAt: stamp()
+      };
+
+      if(n){
+        await updateDocSafe(doc(db, "notes_cours", n.id), data);
+      } else {
+        data.createdAt = stamp();
+        await addDocSafe(collection(db, "notes_cours"), data);
+      }
+
+      toast("Note enregistrée.");
+      await renderNotesCours();
+
+    } catch(err) {
+      console.error(err);
+      toast("Erreur lors de l'enregistrement de la note.", true);
+    } finally {
+      bouton.disabled = false;
+    }
   };
 }
 
