@@ -3946,17 +3946,7 @@ async function noteForm(n){
             : (n?.photosLiens || "")
         )}</textarea>
       </div>
-
-      <div class="field">
-        <label>Photos du cours</label>
-        <button type="button" class="btn secondary" id="chooseDrivePhotos">
-          Choisir plusieurs photos
-        </button>
-        <small>
-          Les liens des photos sélectionnées seront conservés dans Firebase.
-        </small>
-      </div>
-
+      
       <div class="actions">
         <button class="btn primary" type="submit">Enregistrer</button>
         <button class="btn secondary" id="cancelNote" type="button">
@@ -3968,27 +3958,6 @@ async function noteForm(n){
 
   $("cancelNote").onclick = () => {
     area.innerHTML = "";
-  };
-
-  $("chooseDrivePhotos").onclick = async () => {
-    try {
-      const liens = await choisirPhotosDrive();
-
-      if(!liens || !liens.length) return;
-
-      const champ = $("photosLiens");
-      const existants = champ.value
-        .split(/\r?\n/)
-        .map(x => x.trim())
-        .filter(Boolean);
-
-      champ.value = [...new Set([...existants, ...liens])].join("\n");
-
-      toast("Photos ajoutées.");
-    } catch(err) {
-      console.error(err);
-      toast("Erreur lors du choix des photos.", true);
-    }
   };
 
   $("noteForm").onsubmit = async e => {
