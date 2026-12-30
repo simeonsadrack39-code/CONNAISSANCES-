@@ -335,7 +335,7 @@ const HAITI_LEVELS = [
   "secondaire 4"
 ];
 
-const fb = getApps().length ? getApp() : initializeApp(firebaseConfig); const storage = getStorage(fb);
+const fb = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(fb);
 const db = getFirestore(fb);
 const googleProvider = new GoogleAuthProvider();
