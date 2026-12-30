@@ -306,12 +306,6 @@ footer{text-align:center;padding:18px;color:var(--mut);font-size:12px;border-top
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc as firebaseGetDoc, setDoc as firebaseSetDoc, updateDoc as firebaseUpdateDoc, deleteDoc as firebaseDeleteDoc, collection, getDocs as firebaseGetDocs, getCountFromServer, addDoc as firebaseAddDoc, serverTimestamp, query, where, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {
-  getStorage,
-  ref as storageRef,
-  uploadBytes,
-  getDownloadURL
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 const firebaseConfig = {
   apiKey: "AIzaSyAaF4sq1z27ZscLfMHo5GufkPxnu0-rbnA",
   authDomain: "konesans-plus.firebaseapp.com",
@@ -3946,7 +3940,7 @@ async function noteForm(n){
 
       <div class="field">
         <label>Liens des photos Google Drive (1 par ligne)</label>
-        <textarea name="photosLiens">${esc(
+        <textarea name="photosLiens" id="photosLiens">${esc(
           Array.isArray(n?.photosLiens)
             ? n.photosLiens.join("\n")
             : (n?.photosLiens || "")
@@ -3954,16 +3948,12 @@ async function noteForm(n){
       </div>
 
       <div class="field">
-        <label>Photos sélectionnées dans la galerie</label>
-        <input
-          type="file"
-          name="photosFichiers"
-          accept="image/*"
-          multiple
-        >
+        <label>Photos du cours</label>
+        <button type="button" class="btn secondary" id="chooseDrivePhotos">
+          Choisir plusieurs photos
+        </button>
         <small>
-          Sélection multiple disponible. Pour enregistrer les photos
-          sur Drive, la connexion Google Drive doit être configurée.
+          Les liens des photos sélectionnées seront conservés dans Firebase.
         </small>
       </div>
 
@@ -3978,6 +3968,27 @@ async function noteForm(n){
 
   $("cancelNote").onclick = () => {
     area.innerHTML = "";
+  };
+
+  $("chooseDrivePhotos").onclick = async () => {
+    try {
+      const liens = await choisirPhotosDrive();
+
+      if(!liens || !liens.length) return;
+
+      const champ = $("photosLiens");
+      const existants = champ.value
+        .split(/\r?\n/)
+        .map(x => x.trim())
+        .filter(Boolean);
+
+      champ.value = [...new Set([...existants, ...liens])].join("\n");
+
+      toast("Photos ajoutées.");
+    } catch(err) {
+      console.error(err);
+      toast("Erreur lors du choix des photos.", true);
+    }
   };
 
   $("noteForm").onsubmit = async e => {
@@ -3996,19 +4007,6 @@ async function noteForm(n){
     bouton.disabled = true;
 
     try {
-      const fichiers = Array.from(fd.getAll("photosFichiers"))
-        .filter(f =>
-          f instanceof File &&
-          f.size > 0 &&
-          f.type.startsWith("image/")
-        );
-
-      if(fichiers.length){
-        toast(
-          "Les photos sont sélectionnées, mais leur envoi sur Google Drive nécessite la connexion Drive."
-        );
-      }
-
       const liensSaisis = String(fd.get("photosLiens") || "")
         .split(/\r?\n/)
         .map(x => x.trim())
@@ -4023,9 +4021,7 @@ async function noteForm(n){
         youtubeUrl: String(fd.get("youtubeUrl") || "").trim(),
         dateDebut: String(fd.get("dateDebut") || "").trim(),
         dateLimite: String(fd.get("dateLimite") || "").trim(),
-
         photosLiens: [...new Set(liensSaisis)],
-
         professeurUid: n?.professeurUid || currentUser.uid,
         professeurId: n?.professeurId || currentUser.uid,
         publie: true,
@@ -4051,6 +4047,7 @@ async function noteForm(n){
     }
   };
 }
+
 
 function computeStudentNote20(res){
   const parts = ["noteDevoir", "noteExamen", "noteContinue"].map(k => res[k] !== undefined && res[k] !== "" && Number.isFinite(Number(res[k])) ? Number(res[k]) : null).filter(v => v !== null);
