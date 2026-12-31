@@ -625,25 +625,40 @@ function extractYouTubeId(rawUrl){
   }
 }
 
+
 function renderYouTubeBlock(rawUrl){
   const trimmed = String(rawUrl || "").trim();
   if(!trimmed) return "";
+
   const videoId = extractYouTubeId(trimmed);
   if(!videoId){
-    return `<div class="media-box"><p class="muted" style="margin:0;">Lien YouTube : <a href="${esc(trimmed)}" target="_blank" rel="noopener noreferrer">${esc(trimmed)}</a></p></div>`;
+    return `<div class="media-box">
+      <p class="muted">Lien YouTube invalide.</p>
+    </div>`;
   }
-  const embedSrc = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`;
-  const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+
+  const embedSrc =
+    `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3`;
+
   return `
     <div class="media-box">
-      <div style="font-weight:700;margin-bottom:6px;">🎬 Vidéo YouTube</div>
-      <iframe src="${esc(embedSrc)}" title="Lecteur vidéo YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-      <div class="actions" style="justify-content:center;margin-top:8px;">
-        <a class="btn secondary" href="${esc(watchUrl)}" target="_blank" rel="noopener noreferrer">↗ Ouvrir sur YouTube</a>
+      <div style="font-weight:700;margin-bottom:6px;">
+        🎬 Vidéo du cours
       </div>
+
+      <iframe
+        src="${esc(embedSrc)}"
+        title="Vidéo du cours"
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"
+        style="width:100%;aspect-ratio:16/9;border:0;border-radius:10px;">
+      </iframe>
     </div>
   `;
 }
+
 
 function renderDriveAudioBlock(rawUrl){
   const info = buildDriveAudioInfo(rawUrl);
